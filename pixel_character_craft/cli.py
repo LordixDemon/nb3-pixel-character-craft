@@ -10,6 +10,10 @@ Subcommands:
   - `import-bvh`        : Pure-Python BVH motion retargeting to any PCC archetype
   - `fetch-cc0-packs`   : Download KayKit & Quaternius CC0-1.0 source GLBs cleanly
   - `build-cc0-library` : Build unified ~231-action CC0 library for oakhaven_96 & studio_64
+  - `fetch-photo-poses` : Download Opensegra / Shisei 3D MediaPipe female photo-pose JSONs
+  - `build-photo-poses` : Build 225 4-angle turntable female photo poses for oakhaven_96 & studio_64
+  - `fetch-cmu-mocap`   : Download curated CMU Graphics Lab Public Domain `.bvh` mocap trials
+  - `build-cmu-mocap`   : Build 162 curated CMU mocap animations for oakhaven_96 & studio_64
 """
 
 from __future__ import annotations
@@ -23,7 +27,11 @@ from .catalog import build_library
 from .extract import extract_strip
 from .importers import (
     build_cc0_library,
+    build_cmu_mocap,
+    build_photo_poses,
     fetch_cc0_packs,
+    fetch_cmu_mocap,
+    fetch_photo_poses,
     import_bvh_clip,
     import_glb_clips,
 )
@@ -138,7 +146,7 @@ def _add_fetch_cc0_parser(sub: argparse._SubParsersAction) -> None:
 
 
 def _add_build_cc0_parser(sub: argparse._SubParsersAction) -> None:
-    p = sub.add_parser("build-cc0-library", help="Build unified 200+ CC0 action library & catalogs.")
+    p = sub.add_parser("build-cc0-library", help="Build unified 231-action CC0/IK core library & catalogs.")
     p.add_argument("--sources-dir", default="/tmp/pcc_anim_sources", help="Directory containing kaykit/ & quaternius/ GLBs")
     p.add_argument("--out-dir", default=None, help="Target mannequins directory (default: repo mannequins/)")
     p.add_argument(
@@ -149,6 +157,49 @@ def _add_build_cc0_parser(sub: argparse._SubParsersAction) -> None:
         help="Archetypes to build (default: oakhaven_96 studio_64)",
     )
     p.add_argument("--quiet", action="store_true", help="Suppress per-pack progress output")
+
+
+def _add_fetch_photo_poses_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("fetch-photo-poses", help="Download Opensegra / Shisei 3D female photo-pose JSONs.")
+    p.add_argument("--dest", default="/tmp/pcc_anim_sources/opensegra", help="Destination directory for source JSONs")
+    p.add_argument("--force", action="store_true", help="Re-download even if files already exist")
+    p.add_argument("--quiet", action="store_true", help="Suppress download progress output")
+
+
+def _add_build_photo_poses_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("build-photo-poses", help="Build 225 4-angle turntable female photo poses & merge catalogs.")
+    p.add_argument("--sources-dir", default="/tmp/pcc_anim_sources/opensegra", help="Directory containing catalogue.json & autofit.json")
+    p.add_argument("--out-dir", default=None, help="Target mannequins directory (default: repo mannequins/)")
+    p.add_argument(
+        "--archetypes",
+        nargs="+",
+        choices=ALL_ARCHETYPES,
+        default=None,
+        help="Archetypes to build (default: oakhaven_96 studio_64)",
+    )
+    p.add_argument("--quiet", action="store_true", help="Suppress progress output")
+
+
+def _add_fetch_cmu_mocap_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("fetch-cmu-mocap", help="Download curated CMU Graphics Lab Public Domain BVH trials.")
+    p.add_argument("--dest", default="/tmp/pcc_anim_sources/cmu_mocap", help="Destination directory for BVH files")
+    p.add_argument("--force", action="store_true", help="Re-download even if files already exist")
+    p.add_argument("--workers", type=int, default=12, help="Parallel download worker count (default: 12)")
+    p.add_argument("--quiet", action="store_true", help="Suppress download progress output")
+
+
+def _add_build_cmu_mocap_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("build-cmu-mocap", help="Build 162 curated CMU mocap animations & merge catalogs.")
+    p.add_argument("--sources-dir", default="/tmp/pcc_anim_sources/cmu_mocap", help="Directory containing CMU BVH files")
+    p.add_argument("--out-dir", default=None, help="Target mannequins directory (default: repo mannequins/)")
+    p.add_argument(
+        "--archetypes",
+        nargs="+",
+        choices=ALL_ARCHETYPES,
+        default=None,
+        help="Archetypes to build (default: oakhaven_96 studio_64)",
+    )
+    p.add_argument("--quiet", action="store_true", help="Suppress progress output")
 
 
 def run_build_cli(argv: list[str] | None = None) -> int:
@@ -319,6 +370,10 @@ def main(argv: list[str] | None = None) -> int:
     _add_import_bvh_parser(sub)
     _add_fetch_cc0_parser(sub)
     _add_build_cc0_parser(sub)
+    _add_fetch_photo_poses_parser(sub)
+    _add_build_photo_poses_parser(sub)
+    _add_fetch_cmu_mocap_parser(sub)
+    _add_build_cmu_mocap_parser(sub)
 
     args = ap.parse_args(argv)
     if args.command == "build":
@@ -421,6 +476,37 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "build-cc0-library":
         rep = build_cc0_library(
+            sources_dir=args.sources_dir,
+            man_root=args.out_dir,
+            archetypes=args.archetypes,
+            verbose=not args.quiet,
+        )
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "fetch-photo-poses":
+        rep = fetch_photo_poses(dest_dir=args.dest, force=args.force, verbose=not args.quiet)
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "build-photo-poses":
+        rep = build_photo_poses(
+            sources_dir=args.sources_dir,
+            man_root=args.out_dir,
+            archetypes=args.archetypes,
+            verbose=not args.quiet,
+        )
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "fetch-cmu-mocap":
+        rep = fetch_cmu_mocap(
+            dest_dir=args.dest,
+            force=args.force,
+            max_workers=args.workers,
+            verbose=not args.quiet,
+        )
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "build-cmu-mocap":
+        rep = build_cmu_mocap(
             sources_dir=args.sources_dir,
             man_root=args.out_dir,
             archetypes=args.archetypes,

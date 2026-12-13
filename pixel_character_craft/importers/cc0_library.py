@@ -16,24 +16,32 @@ from pathlib import Path
 from typing import Any
 
 from ..mannequins import build_archetype_actions
-from ..specs import ARCHETYPES
+from ..specs import ARCHETYPES, MANNEQUIN_PERSPECTIVES
+from .cmu_mocap import CMU_CATEGORIES
 from .glb_retarget import GlbAnimationReader, export_retargeted_action
+from .landmark_retarget import PHOTO_CATEGORIES
 
 # ==============================================================================
-# 10 Canonical Categories
+# 10 Core CC0/IK Categories + Unified 23-Category Taxonomy (EN + RU)
 # ==============================================================================
 
 CANONICAL_CATEGORIES: list[dict[str, str]] = [
-    {"id": "everyday", "emoji": "🌿", "enLabel": "Everyday Life & Idle", "ruLabel": "Быт и ожидание"},
-    {"id": "sit_rest", "emoji": "🪑", "enLabel": "Sit, Lie & Rest", "ruLabel": "Сидение, сон и отдых"},
-    {"id": "melee", "emoji": "⚔️", "enLabel": "Melee Combat & Weapons", "ruLabel": "Ближний бой и оружие"},
-    {"id": "ranged_magic", "emoji": "🏹", "enLabel": "Ranged & Magic", "ruLabel": "Дальний бой и магия"},
-    {"id": "farming_craft", "emoji": "🔨", "enLabel": "Farming, Tools & Crafting", "ruLabel": "Ферма, ремесло и инструменты"},
-    {"id": "fishing", "emoji": "🎣", "enLabel": "Fishing & Water", "ruLabel": "Рыбалка и плавание"},
-    {"id": "traversal", "emoji": "🏃", "enLabel": "Movement, Stealth & Acrobatics", "ruLabel": "Движение, скрытность и паркур"},
-    {"id": "social_dance", "emoji": "💃", "enLabel": "Social, Emotes & Dance", "ruLabel": "Эмоции, общение и танцы"},
-    {"id": "reactions", "emoji": "💥", "enLabel": "Hit, Hurt & Death", "ruLabel": "Урон, реакции и падение"},
-    {"id": "special", "emoji": "💀", "enLabel": "Undead, Monsters & Special", "ruLabel": "Нежить, монстры и особое"},
+    {"id": "everyday", "emoji": "🌿", "group": "core_cc0", "enLabel": "Everyday Life & Idle", "ruLabel": "Быт и ожидание"},
+    {"id": "sit_rest", "emoji": "🪑", "group": "core_cc0", "enLabel": "Sit, Lie & Rest", "ruLabel": "Сидение, сон и отдых"},
+    {"id": "melee", "emoji": "⚔️", "group": "core_cc0", "enLabel": "Melee Combat & Weapons", "ruLabel": "Ближний бой и оружие"},
+    {"id": "ranged_magic", "emoji": "🏹", "group": "core_cc0", "enLabel": "Ranged & Magic", "ruLabel": "Дальний бой и магия"},
+    {"id": "farming_craft", "emoji": "🔨", "group": "core_cc0", "enLabel": "Farming, Tools & Crafting", "ruLabel": "Ферма, ремесло и инструменты"},
+    {"id": "fishing", "emoji": "🎣", "group": "core_cc0", "enLabel": "Fishing & Water", "ruLabel": "Рыбалка и плавание"},
+    {"id": "traversal", "emoji": "🏃", "group": "core_cc0", "enLabel": "Movement, Stealth & Acrobatics", "ruLabel": "Движение, скрытность и паркур"},
+    {"id": "social_dance", "emoji": "💃", "group": "core_cc0", "enLabel": "Social, Emotes & Dance", "ruLabel": "Эмоции, общение и танцы"},
+    {"id": "reactions", "emoji": "💥", "group": "core_cc0", "enLabel": "Hit, Hurt & Death", "ruLabel": "Урон, реакции и падение"},
+    {"id": "special", "emoji": "💀", "group": "core_cc0", "enLabel": "Undead, Monsters & Special", "ruLabel": "Нежить, монстры и особое"},
+]
+
+ALL_CATEGORIES: list[dict[str, str]] = [
+    *CANONICAL_CATEGORIES,
+    *PHOTO_CATEGORIES,
+    *CMU_CATEGORIES,
 ]
 
 CATEGORY_EMOJI: dict[str, str] = {c["id"]: c["emoji"] for c in CANONICAL_CATEGORIES}
@@ -515,14 +523,24 @@ def _make_clip_spec(
         *[w for w in slug.split("_") if len(w) > 1],
     ]))
 
+    source_pack_id = (
+        "kaykit_cc0"
+        if prefix == "kk"
+        else ("quaternius_ual1" if "UAL1" in glb_rel_path else "quaternius_ual2")
+    )
+
     return {
         "id": act_id,
         "label": f"{emoji} {en_label}",
         "enLabel": en_label,
         "ruLabel": ru_label,
         "cat": cat,
+        "kind": "animation",
+        "slotLayout": "motion_4",
+        "bodyStyle": "neutral",
         "source": source_name,
-        "sourcePack": glb_rel_path,
+        "sourcePack": source_pack_id,
+        "sourceRelPath": glb_rel_path,
         "sourceClip": raw_clip_name,
         "license": "CC0-1.0",
         "tags": base_tags,
@@ -558,13 +576,25 @@ def discover_cc0_clips(sources_dir: str | Path) -> list[dict[str, Any]]:
 
 
 def _enrich_builtin_entry(entry: dict[str, Any]) -> dict[str, Any]:
-    """Upgrades a built-in IK action entry with canonical 10-category + bilingual RU/EN metadata."""
+    """Upgrades a built-in IK action entry with canonical bilingual RU/EN metadata & v2.3 schema fields."""
     meta = BUILTIN_ACTION_META.get(entry["id"], {})
     out = dict(entry)
     if "cat" in meta:
         out["cat"] = meta["cat"]
-    out["ruLabel"] = meta.get("ruLabel", entry["enLabel"])
+    emoji = CATEGORY_EMOJI.get(out["cat"], "🎭")
+    # Guarantee clean English label with zero CJK
+    raw_lbl = str(entry.get("label", ""))
+    if raw_lbl and raw_lbl.split(" ")[0] and not raw_lbl[0].isascii():
+        lead_emoji = raw_lbl.split(" ")[0]
+        out["label"] = f"{lead_emoji} {entry['enLabel']}"
+    else:
+        out["label"] = f"{emoji} {entry['enLabel']}"
+    out["ruLabel"] = meta.get("ruLabel", entry.get("ruLabel", entry["enLabel"]))
+    out["kind"] = "animation"
+    out["slotLayout"] = "motion_4"
+    out["bodyStyle"] = "neutral"
     out["source"] = "Built-in IK"
+    out["sourcePack"] = "builtin_ik"
     out["sourceClip"] = entry["id"]
     out["license"] = "CC0-1.0"
     out["tags"] = list(meta.get("tags", [entry["id"]]))
@@ -573,49 +603,204 @@ def _enrich_builtin_entry(entry: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _refresh_manifest_bilingual_headers(manifest: dict[str, Any]) -> None:
+    """Ensures `perspectives` and `archetypes` metadata in MANNEQUIN_CATALOG.json is 100% EN+RU (zero CJK)."""
+    manifest["schemaVersion"] = 2
+    manifest["license"] = "Open Commercial (CC0-1.0 / MIT / Public Domain)"
+
+    persp_out = manifest.setdefault("perspectives", {})
+    for pid, pdef in MANNEQUIN_PERSPECTIVES.items():
+        if pid in persp_out:
+            persp_out[pid]["label"] = pdef["en_label"]
+            persp_out[pid]["enLabel"] = pdef["en_label"]
+            persp_out[pid]["ruLabel"] = pdef["ru_label"]
+
+    archs = manifest.get("archetypes", {})
+    for aid, cfg in ARCHETYPES.items():
+        if aid not in archs:
+            continue
+        ae = archs[aid]
+        ae["name"] = cfg["en_name"]
+        ae["enName"] = cfg["en_name"]
+        ae["ruName"] = cfg["ru_name"]
+        ae["ratio"] = cfg["ratio"]
+        ae["ruRatio"] = cfg["ru_ratio"]
+        ae["games"] = cfg["games"]
+        ae["ruGames"] = cfg["ru_games"]
+        ae["styleNote"] = cfg["style_note"]
+        ae["ruStyleNote"] = cfg["ru_style_note"]
+        loco = ae.get("locomotion", {})
+        for pid, pdef in MANNEQUIN_PERSPECTIVES.items():
+            if pid in loco:
+                loco[pid]["label"] = pdef["en_label"]
+                loco[pid]["enLabel"] = pdef["en_label"]
+                loco[pid]["ruLabel"] = pdef["ru_label"]
+
+
 def _write_credits_markdown(man_root: Path, counts_by_source: dict[str, int], counts_by_cat: dict[str, int]) -> Path:
     total = sum(counts_by_source.values())
     lines = [
-        "# Pixel Character Craft — CC0-1.0 Animation & Mannequin Credits",
+        "# Pixel Character Craft — Open Commercial Pose & Animation Credits",
         "",
-        "All mannequin sprites, retargeted skeleton strips, and `#FF00FF` NB3 pose cards in this",
-        "directory are dedicated to the public domain under **CC0 1.0 Universal (CC0-1.0)**.",
+        "All mannequin sprites, retargeted skeleton strips, 4-angle studio turnaround cards, and",
+        "`#FF00FF` NB3 pose cards in this directory are derived from 100% open, commercially clean",
+        "sources (**CC0 1.0 Universal**, **MIT**, and **Public Domain**).",
         "",
-        "## Animation Sources",
+        "## Pose & Animation Sources",
         "",
-        f"| Source | License | Clips | Link |",
-        f"| :--- | :--- | ---: | :--- |",
-        f"| **Built-in 2-Bone IK (Original)** | CC0-1.0 | {counts_by_source.get('Built-in IK', 0)} | Native `pixel_character_craft` procedural IK |",
-        f"| **KayKit Character Animations 1.1** (by Kay Lousberg) | CC0-1.0 | {counts_by_source.get('KayKit CC0', 0)} | https://kaylousberg.itch.io/kaykit-character-animations |",
-        f"| **Universal Animation Library 1 Standard** (by Quaternius) | CC0-1.0 | {counts_by_source.get('Quaternius UAL1 CC0', 0)} | https://quaternius.com/packs/universalanimationlibrary.html |",
-        f"| **Universal Animation Library 2 Standard** (by Quaternius) | CC0-1.0 | {counts_by_source.get('Quaternius UAL2 CC0', 0)} | https://quaternius.com/packs/universalanimationlibrary2.html |",
-        f"| **Total Curated Actions** | **CC0-1.0** | **{total}** | Available at `oakhaven_96` (96×96) & `studio_64` (64×64) |",
+        "| Source | License | Poses / Clips | Link |",
+        "| :--- | :--- | ---: | :--- |",
+        f"| **Built-in 2-Bone IK Starter Pack** (Original) | MIT / CC0-1.0 | {counts_by_source.get('Built-in IK', 0)} | Native `pixel_character_craft` procedural IK |",
+        f"| **KayKit Character Animations 1.1** (Kay Lousberg) | CC0-1.0 | {counts_by_source.get('KayKit CC0', 0)} | https://kaylousberg.itch.io/kaykit-character-animations |",
+        f"| **Universal Animation Library 1 Standard** (Quaternius) | CC0-1.0 | {counts_by_source.get('Quaternius UAL1 CC0', 0)} | https://quaternius.com/packs/universalanimationlibrary.html |",
+        f"| **Universal Animation Library 2 Standard** (Quaternius) | CC0-1.0 | {counts_by_source.get('Quaternius UAL2 CC0', 0)} | https://quaternius.com/packs/universalanimationlibrary2.html |",
+        f"| **Opensegra AI-Library & Shisei 3D Pose Library** (`opensegra/ai-library`, `wquguru/shisei`) | MIT / CC0-1.0 | {counts_by_source.get('Opensegra / Shisei 3D', 0)} | https://github.com/opensegra/ai-library |",
+        f"| **CMU Graphics Lab Motion Capture Database** (+ Bruce Hahne BVH Conversion) | Public Domain (CMU) | {counts_by_source.get('CMU Mocap (Public Domain)', 0)} | http://mocap.cs.cmu.edu · https://github.com/una-dinosauria/cmu-mocap |",
+        f"| **Grand Total Curated Library** | **Open Commercial** | **{total}** | Available at `oakhaven_96` (96×96) & `studio_64` (64×64) |",
         "",
         "## Category Breakdown",
         "",
-        "| Category | English | Русский | Clips |",
-        "| :--- | :--- | :--- | ---: |",
+        "| Category | Group | English | Русский | Items |",
+        "| :--- | :--- | :--- | :--- | ---: |",
     ]
-    for c in CANONICAL_CATEGORIES:
-        lines.append(
-            f"| `{c['id']}` | {c['emoji']} {c['enLabel']} | {c['ruLabel']} | {counts_by_cat.get(c['id'], 0)} |"
-        )
+    for c in ALL_CATEGORIES:
+        cnt = counts_by_cat.get(c["id"], 0)
+        if cnt > 0 or c["group"] == "core_cc0":
+            lines.append(
+                f"| `{c['id']}` | `{c.get('group', 'core_cc0')}` | {c['emoji']} {c['enLabel']} | {c['ruLabel']} | {cnt} |"
+            )
     lines.extend([
         "",
-        "## Rebuilding From Source GLBs",
+        "## Rebuilding From Raw Sources",
         "",
-        "Raw multi-megabyte `.glb` packs are NOT committed to this repository. Anyone can",
-        "re-download and rebuild the complete CC0 animation library at any time via:",
+        "Raw multi-megabyte `.glb`, `.bvh`, and MediaPipe JSON source packs are NOT committed to this",
+        "repository. Anyone can re-download and rebuild the complete 600+ library at any time via:",
         "",
         "```bash",
         "pcc fetch-cc0-packs --dest /tmp/pcc_anim_sources",
         "pcc build-cc0-library --sources-dir /tmp/pcc_anim_sources",
+        "pcc fetch-photo-poses --dest /tmp/pcc_anim_sources/opensegra",
+        "pcc build-photo-poses --sources-dir /tmp/pcc_anim_sources/opensegra",
+        "pcc fetch-cmu-mocap --dest /tmp/pcc_anim_sources/cmu_mocap",
+        "pcc build-cmu-mocap --sources-dir /tmp/pcc_anim_sources/cmu_mocap",
         "```",
         "",
     ])
     credits_path = man_root / "CREDITS_CC0.md"
     credits_path.write_text("\n".join(lines), encoding="utf-8")
     return credits_path
+
+
+def merge_entries_into_catalogs(
+    man_root: str | Path,
+    new_entries_by_arch: dict[str, list[dict[str, Any]]],
+    *,
+    replace_existing: bool = False,
+) -> dict[str, Any]:
+    """
+    Merges action/pose entries by `id` (preserving existing order, updating matching IDs in place,
+    and appending new IDs) into each archetype's `ACTIONS_CATALOG.json`, unified
+    `MANNEQUIN_CATALOG.json`, and `CREDITS_CC0.md`.
+    """
+    mroot = Path(man_root)
+    cat_path = mroot / "MANNEQUIN_CATALOG.json"
+    if cat_path.exists():
+        manifest = json.loads(cat_path.read_text(encoding="utf-8"))
+    else:
+        manifest = {"schemaVersion": 2, "archetypes": {}}
+
+    _refresh_manifest_bilingual_headers(manifest)
+
+    merged_by_arch: dict[str, list[dict[str, Any]]] = {}
+    for aid, incoming in new_entries_by_arch.items():
+        cfg = ARCHETYPES[aid]
+        cell = int(cfg["cell"])
+        act_dir = (mroot / "actions") if aid == "studio_64" else (mroot / aid / "actions")
+        act_cat_p = act_dir / "ACTIONS_CATALOG.json"
+
+        existing: list[dict[str, Any]] = []
+        if not replace_existing and act_cat_p.exists():
+            prev = json.loads(act_cat_p.read_text(encoding="utf-8"))
+            existing = list(prev.get("actions", []))
+
+        by_id: dict[str, dict[str, Any]] = {e["id"]: e for e in existing}
+        order: list[str] = [e["id"] for e in existing]
+        for item in incoming:
+            iid = item["id"]
+            if iid not in by_id:
+                order.append(iid)
+            by_id[iid] = item
+
+        merged = [by_id[iid] for iid in order]
+        merged_by_arch[aid] = merged
+
+        # Compute categories actually present (preserving ALL_CATEGORIES canonical order)
+        present_cats = {e["cat"] for e in merged}
+        active_categories = [c for c in ALL_CATEGORIES if c["id"] in present_cats]
+
+        actions_catalog = {
+            "schemaVersion": 2,
+            "license": "Open Commercial (CC0-1.0 / MIT / Public Domain)",
+            "baseArchetype": aid,
+            "cell": cell,
+            "frames": 4,
+            "nb3Grid": list(cfg["nb3_grid"]),
+            "nb3CardSize1x4": list(cfg["card_size_1x4"]),
+            "nb3Scale1x4": int(cfg["nb3_scale_1x4"]),
+            "categories": active_categories,
+            "actionCount": len(merged),
+            "actions": merged,
+        }
+        act_dir.mkdir(parents=True, exist_ok=True)
+        act_cat_p.write_text(
+            json.dumps(actions_catalog, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+        if aid in manifest.get("archetypes", {}):
+            manifest["archetypes"][aid]["actionCount"] = len(merged)
+            manifest["archetypes"][aid]["actions"] = merged
+
+    # Recompute unified global category list, counts & zero-defect audit
+    ref_aid = "oakhaven_96" if "oakhaven_96" in merged_by_arch else next(iter(merged_by_arch))
+    ref_entries = merged_by_arch[ref_aid]
+    present_all = {e["cat"] for e in ref_entries}
+    manifest["categories"] = [c for c in ALL_CATEGORIES if c["id"] in present_all]
+
+    total_clips = 0
+    total_clamps = 0
+    total_seams = 0
+    total_cards = 0
+    for entries in merged_by_arch.values():
+        for e in entries:
+            st = e.get("stats", {})
+            total_clips += int(st.get("clipFrames", 0))
+            total_clamps += int(st.get("clampedSlots", 0))
+            total_seams += int(st.get("seamTouches", 0))
+            total_cards += 2 if e.get("ref2CardNE") else 1
+
+    manifest["audit"] = {
+        "clipFrames": total_clips,
+        "clampedSlots": total_clamps,
+        "seamTouches": total_seams,
+        "cardsBuilt": total_cards,
+        "actionCountPerArchetype": len(ref_entries),
+    }
+    cat_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    counts_by_source: dict[str, int] = {}
+    counts_by_cat: dict[str, int] = {}
+    for e in ref_entries:
+        counts_by_source[e["source"]] = counts_by_source.get(e["source"], 0) + 1
+        counts_by_cat[e["cat"]] = counts_by_cat.get(e["cat"], 0) + 1
+
+    credits_path = _write_credits_markdown(mroot, counts_by_source, counts_by_cat)
+    return {
+        "totalActionsPerArchetype": len(ref_entries),
+        "countsBySource": counts_by_source,
+        "countsByCategory": counts_by_cat,
+        "creditsPath": str(credits_path),
+    }
 
 
 def build_cc0_library(
@@ -626,12 +811,8 @@ def build_cc0_library(
     verbose: bool = True,
 ) -> dict[str, Any]:
     """
-    Builds the unified ~231-action CC0 library (17 Built-in IK + 130 KayKit + 84 Quaternius)
-    for BOTH `oakhaven_96` and `studio_64`, updating:
-      - `mannequins/actions/ACTIONS_CATALOG.json`
-      - `mannequins/oakhaven_96/actions/ACTIONS_CATALOG.json`
-      - `mannequins/MANNEQUIN_CATALOG.json`
-      - `mannequins/CREDITS_CC0.md`
+    Builds the unified 231-action CC0/IK core library (17 Built-in IK + 130 KayKit + 84 Quaternius)
+    for BOTH `oakhaven_96` and `studio_64`, updating catalogs & credits cleanly.
     """
     repo_root = Path(__file__).resolve().parent.parent.parent
     mroot = Path(man_root) if man_root is not None else (repo_root / "mannequins")
@@ -648,14 +829,14 @@ def build_cc0_library(
     # Cache readers per GLB pack (fast! only 10 GLB files total)
     readers: dict[str, GlbAnimationReader] = {}
     for spec in cc0_specs:
-        rel_p = spec["sourcePack"]
+        rel_p = spec["sourceRelPath"]
         if rel_p not in readers:
             readers[rel_p] = GlbAnimationReader(sroot / rel_p)
 
     # Pre-sample all 4-frame joint trajectories ONCE across all archetypes
     sampled_clips: dict[str, tuple[dict[str, Any], list[dict[str, Any]], float]] = {}
     for spec in cc0_specs:
-        r = readers[spec["sourcePack"]]
+        r = readers[spec["sourceRelPath"]]
         sampled_clips[spec["id"]] = r.sample_clip_joints(spec["sourceClip"], n_frames=4)
 
     total_audit = {"clipFrames": 0, "clampedSlots": 0, "seamTouches": 0, "cardsBuilt": 0}
@@ -702,8 +883,11 @@ def build_cc0_library(
                 dirs=int(spec["dirs"]),
                 n_frames=4,
                 clip_name=spec["sourceClip"],
+                body_style="neutral",
             )
-            stats = rep["stats"]
+            stats = dict(rep["stats"])
+            stats["clampedSlots"] = int(rep["clampedSlots"])
+            stats["seamTouches"] = int(rep["seamTouches"])
             total_audit["clipFrames"] += int(stats["clipFrames"])
             total_audit["clampedSlots"] += int(rep["clampedSlots"])
             total_audit["seamTouches"] += int(rep["seamTouches"])
@@ -715,7 +899,11 @@ def build_cc0_library(
                 "enLabel": spec["enLabel"],
                 "ruLabel": spec["ruLabel"],
                 "cat": spec["cat"],
+                "kind": spec["kind"],
+                "slotLayout": spec["slotLayout"],
+                "bodyStyle": spec["bodyStyle"],
                 "source": spec["source"],
+                "sourcePack": spec["sourcePack"],
                 "sourceClip": spec["sourceClip"],
                 "license": spec["license"],
                 "tags": spec["tags"],
@@ -742,68 +930,17 @@ def build_cc0_library(
                     f"seams={total_audit['seamTouches']})"
                 )
 
-        # Write per-archetype ACTIONS_CATALOG.json
-        actions_catalog = {
-            "schemaVersion": 2,
-            "license": "CC0-1.0",
-            "baseArchetype": aid,
-            "cell": cell,
-            "frames": 4,
-            "nb3Grid": list(cfg["nb3_grid"]),
-            "nb3CardSize1x4": list(cfg["card_size_1x4"]),
-            "nb3Scale1x4": int(cfg["nb3_scale_1x4"]),
-            "categories": CANONICAL_CATEGORIES,
-            "actionCount": len(entries),
-            "actions": entries,
-        }
-        (act_dir / "ACTIONS_CATALOG.json").write_text(
-            json.dumps(actions_catalog, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
         arch_results[aid] = entries
 
-    # Update unified MANNEQUIN_CATALOG.json cleanly without clobbering locomotion metadata
-    cat_path = mroot / "MANNEQUIN_CATALOG.json"
-    if cat_path.exists():
-        manifest = json.loads(cat_path.read_text(encoding="utf-8"))
-    else:
-        manifest = {"schemaVersion": 2, "license": "CC0-1.0", "archetypes": {}}
-
-    manifest["categories"] = CANONICAL_CATEGORIES
-    for aid, entries in arch_results.items():
-        if aid in manifest.get("archetypes", {}):
-            manifest["archetypes"][aid]["actionCount"] = len(entries)
-            manifest["archetypes"][aid]["actions"] = entries
-
-    # Recompute unified audit cleanly (locomotion clips/clamps/seams are 0 + action audit)
-    prev_audit = manifest.get("audit", {})
-    manifest["audit"] = {
-        "clipFrames": total_audit["clipFrames"],
-        "clampedSlots": total_audit["clampedSlots"],
-        "seamTouches": total_audit["seamTouches"],
-        "cardsBuilt": int(prev_audit.get("cardsBuilt", 0)) + total_audit["cardsBuilt"],
-        "cc0ActionCardsBuilt": total_audit["cardsBuilt"],
-    }
-    cat_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    # Compute source & category breakdowns from the first built archetype
-    ref_entries = arch_results[target_archs[0]]
-    counts_by_source: dict[str, int] = {}
-    counts_by_cat: dict[str, int] = {}
-    for e in ref_entries:
-        counts_by_source[e["source"]] = counts_by_source.get(e["source"], 0) + 1
-        counts_by_cat[e["cat"]] = counts_by_cat.get(e["cat"], 0) + 1
-
-    credits_path = _write_credits_markdown(mroot, counts_by_source, counts_by_cat)
-
+    merge_rep = merge_entries_into_catalogs(mroot, arch_results, replace_existing=False)
     summary = {
-        "totalActionsPerArchetype": len(ref_entries),
+        "totalActionsPerArchetype": merge_rep["totalActionsPerArchetype"],
         "archetypesBuilt": target_archs,
-        "countsBySource": counts_by_source,
-        "countsByCategory": counts_by_cat,
+        "countsBySource": merge_rep["countsBySource"],
+        "countsByCategory": merge_rep["countsByCategory"],
         "audit": total_audit,
-        "creditsPath": str(credits_path),
+        "creditsPath": merge_rep["creditsPath"],
     }
     if verbose:
-        print(f"[DONE] Built {len(ref_entries)} CC0 actions × {len(target_archs)} archetypes -> {summary}")
+        print(f"[DONE] Built {len(arch_results[target_archs[0]])} CC0/IK actions × {len(target_archs)} archetypes -> {summary}")
     return summary

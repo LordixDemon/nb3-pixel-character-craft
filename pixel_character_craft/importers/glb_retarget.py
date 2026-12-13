@@ -92,12 +92,12 @@ BONE_ALIASES: dict[str, tuple[str, ...]] = {
         "mixamorighips", "j_bip_c_hips", "c_hips", "hips_m", "pelvis_m",
     ),
     "spine": (
-        "spine_01", "spine1", "spine", "lowerback", "waist", "abdomen",
+        "spine_01", "spine", "lowerback", "waist", "abdomen", "spine1",
         "spine01", "j_bip_c_spine", "c_spine", "spinea", "spine_a",
     ),
     "chest": (
         "spine_03", "spine03", "upperchest", "chest", "spine2", "spine_02",
-        "spine02", "thorax", "upperback", "ribcage", "j_bip_c_upperchest",
+        "spine02", "spine1", "thorax", "upperback", "ribcage", "j_bip_c_upperchest",
         "j_bip_c_chest", "c_chest", "spinec", "spineb",
     ),
     "neck": (
@@ -851,31 +851,37 @@ def _retarget_frame_anatomy(
     rest_j: dict[str, np.ndarray],
     cfg: dict[str, Any],
     clip_pelvis_xz_mean: np.ndarray,
+    *,
+    body_style: str = "neutral",
 ) -> dict[str, Any]:
     """
     Maps a single normalized 3D skeleton frame onto target archetype `cfg`'s exact
     anatomical bone lengths while preserving real 3D limb directions, spine lean/twist,
     and pelvis height variation.
+
+    `body_style`: `"neutral"` (original mannequin silhouette, 100% unchanged) or
+    `"feminine"` (graceful hourglass studio mannequin contour for photo poses & dance).
     """
+    is_fem = body_style == "feminine"
     ankle_y0 = float(cfg["ankle_y0"])
     hip_y_rest = float(cfg["hip_y"])
     waist_y_rest = float(cfg["waist_y"])
     chest_y_rest = float(cfg["chest_y"])
     sh_y_rest = float(cfg["sh_y"])
     head_y_rest = float(cfg["head_y"])
-    hip_x = float(cfg["hip_x"])
-    sh_x = float(cfg["sh_x"])
-    l_uarm = float(cfg["upper_arm"])
-    l_farm = float(cfg["fore_arm"])
-    toe_len = float(cfg["toe_len"])
+    hip_x = float(cfg["hip_x"]) * (1.08 if is_fem else 1.0)
+    sh_x = float(cfg["sh_x"]) * (0.72 if is_fem else 1.0)
+    l_uarm = float(cfg["upper_arm"]) * (1.08 if is_fem else 1.0)
+    l_farm = float(cfg["fore_arm"]) * (1.08 if is_fem else 1.0)
+    toe_len = float(cfg["toe_len"]) * (0.86 if is_fem else 1.0)
 
     l_rest = max(4.0, hip_y_rest - ankle_y0)
-    l_thigh = l_rest * 0.535
-    l_shin = l_rest * 0.495
-    l_waist = max(1.5, waist_y_rest - hip_y_rest)
-    l_chest = max(2.0, chest_y_rest - waist_y_rest)
-    l_sh_up = max(0.5, sh_y_rest - chest_y_rest)
-    l_head = max(4.0, head_y_rest - chest_y_rest)
+    l_thigh = l_rest * (0.585 if is_fem else 0.535)
+    l_shin = l_rest * (0.555 if is_fem else 0.495)
+    l_waist = max(1.5, (waist_y_rest - hip_y_rest) * (1.08 if is_fem else 1.0))
+    l_chest = max(2.0, (chest_y_rest - waist_y_rest) * (0.96 if is_fem else 1.0))
+    l_sh_up = max(0.5, (sh_y_rest - chest_y_rest) * (0.88 if is_fem else 1.0))
+    l_head = max(4.0, (head_y_rest - chest_y_rest) * (0.86 if is_fem else 1.0))
     body_scale = (head_y_rest - hip_y_rest) / (70.5 - 30.8)
 
     # Rest-pose source reference scale
@@ -988,12 +994,20 @@ def _retarget_frame_anatomy(
 
     # Neck & trapezius attachment along d_head (never detached!)
     trap_c = chest_c + d_head * (l_sh_up + 1.4 * body_scale)
-    neck_c = head_c - d_head * max(2.0, float(cfg["head_ry"]) - 0.8 * body_scale)
+    head_ry_eff = float(cfg["head_ry"]) * (0.72 if is_fem else 1.0)
+    neck_c = head_c - d_head * max(1.8, head_ry_eff - 0.6 * body_scale)
+
+    head_fwd = frame_j.get("_head_fwd")
+    if head_fwd is None or not np.all(np.isfinite(head_fwd)) or np.linalg.norm(head_fwd) < 1e-4:
+        head_fwd_u = chest_fwd
+    else:
+        head_fwd_u = _unit3(head_fwd, tuple(chest_fwd))
 
     return {
         "pelvis": pelvis,
         "waist_c": waist_c,
         "chest_c": chest_c,
+        "sh_center": sh_center,
         "trap_c": trap_c,
         "neck_c": neck_c,
         "head_c": head_c,
@@ -1001,8 +1015,13 @@ def _retarget_frame_anatomy(
         "l_hip": l_hip, "l_knee": l_knee, "l_ankle": l_ankle, "l_toe": l_toe,
         "r_sh": r_sh, "r_el": r_el, "r_hand": r_hand,
         "l_sh": l_sh, "l_el": l_el, "l_hand": l_hand,
+        "d_waist": d_waist,
+        "d_chest": d_chest,
         "d_head": d_head,
+        "d_sh_l": d_sh_l,
+        "d_hip_l": d_hip_l,
         "chest_fwd": chest_fwd,
+        "head_fwd": head_fwd_u,
         "body_scale": body_scale,
     }
 
@@ -1059,32 +1078,46 @@ def _project_pose_bbox_2d(
     yaw_rad: float,
     pitch_sin: float,
     scale: float = 1.0,
+    *,
+    body_style: str = "neutral",
 ) -> tuple[float, float, float, float]:
     """Computes approximate 2D projected `(min_x, max_x, min_y, max_y)` including part radii + 1px outline."""
+    is_fem = body_style == "feminine"
     cell = int(cfg["cell"])
     cx = cell * 0.5
     foot_y = float(cfg["foot_y"])
     pcos = math.sqrt(max(0.0, 1.0 - pitch_sin * pitch_sin))
 
-    ankle_r = float(cfg.get("ankle_r", cfg["foot_r"]))
+    ankle_r = float(cfg.get("ankle_r", cfg["foot_r"])) * (0.66 if is_fem else 1.0)
+    head_r = max(float(cfg["head_rx"]), float(cfg["head_ry"]), float(cfg["head_rz"])) * (0.86 if is_fem else 1.0)
+    chest_r = max(float(cfg["chest_rx"]), float(cfg["chest_ry"]), float(cfg["chest_rz"])) * (0.86 if is_fem else 1.0)
+    waist_r = max(float(cfg["waist_rx"]), float(cfg["waist_ry"]), float(cfg["waist_rz"])) * (0.96 if is_fem else 1.0)
+    leg_ra = float(cfg["leg_ra"]) * (0.94 if is_fem else 1.0)
+    leg_rb = float(cfg["leg_rb"]) * (0.74 if is_fem else 1.0)
+    foot_r = float(cfg["foot_r"]) * (0.70 if is_fem else 1.0)
+    arm_ra = float(cfg["arm_ra"]) * (0.72 if is_fem else 1.0)
+    arm_rb = float(cfg["arm_rb"]) * (0.66 if is_fem else 1.0)
+    hand_r = float(cfg["hand_r"]) * (0.62 if is_fem else 1.0)
+
     parts: list[tuple[np.ndarray, float]] = [
-        (pose["head_c"], max(float(cfg["head_rx"]), float(cfg["head_ry"]), float(cfg["head_rz"]))),
-        (pose["chest_c"], max(float(cfg["chest_rx"]), float(cfg["chest_ry"]), float(cfg["chest_rz"]))),
-        (pose["waist_c"], max(float(cfg["waist_rx"]), float(cfg["waist_ry"]), float(cfg["waist_rz"]))),
-        (pose["r_hip"], float(cfg["leg_ra"])),
-        (pose["r_knee"], float(cfg["leg_rb"])),
+        (pose["head_c"], head_r),
+        (pose["chest_c"], chest_r),
+        (pose["waist_c"], waist_r),
+        (pose["pelvis"], waist_r),
+        (pose["r_hip"], leg_ra),
+        (pose["r_knee"], leg_rb),
         (pose["r_ankle"], ankle_r),
-        (pose["r_toe"], float(cfg["foot_r"])),
-        (pose["l_hip"], float(cfg["leg_ra"])),
-        (pose["l_knee"], float(cfg["leg_rb"])),
+        (pose["r_toe"], foot_r),
+        (pose["l_hip"], leg_ra),
+        (pose["l_knee"], leg_rb),
         (pose["l_ankle"], ankle_r),
-        (pose["l_toe"], float(cfg["foot_r"])),
-        (pose["r_sh"], float(cfg["arm_ra"])),
-        (pose["r_el"], float(cfg["arm_rb"])),
-        (pose["r_hand"], float(cfg["hand_r"])),
-        (pose["l_sh"], float(cfg["arm_ra"])),
-        (pose["l_el"], float(cfg["arm_rb"])),
-        (pose["l_hand"], float(cfg["hand_r"])),
+        (pose["l_toe"], foot_r),
+        (pose["r_sh"], arm_ra),
+        (pose["r_el"], arm_rb),
+        (pose["r_hand"], hand_r),
+        (pose["l_sh"], arm_ra),
+        (pose["l_el"], arm_rb),
+        (pose["l_hand"], hand_r),
     ]
 
     min_x, max_x = 1e9, -1e9
@@ -1115,8 +1148,9 @@ def _render_retargeted_pose(
     shift_sx: float = 0.0,
     shift_sy: float = 0.0,
     clip_eye_mode: str = "open",
+    body_style: str = "neutral",
 ) -> Image.Image:
-    """Rasterizes one retargeted anatomical 3D pose onto `PixelZCanvas` with optional scale & 2D shift."""
+    """Rasterizes one retargeted anatomical 3D pose onto `PixelZCanvas` with optional scale, 2D shift & body style."""
     yaw_rad = math.radians(yaw_deg)
     cv = PixelZCanvas(int(cfg["cell"]), float(cfg["foot_y"]) + shift_sy, pitch_sin)
     cv.cx = cv.w * 0.5 + shift_sx
@@ -1126,6 +1160,127 @@ def _render_retargeted_pose(
         v = pose[key] * s
         return (float(v[0]), float(v[1]), float(v[2]))
 
+    def _pt(v: np.ndarray) -> Vec3:
+        vs = v * s
+        return (float(vs[0]), float(vs[1]), float(vs[2]))
+
+    if body_style == "feminine":
+        bs = float(pose["body_scale"])
+        d_head = pose["d_head"]
+        d_waist = pose["d_waist"]
+        d_sh_l = pose["d_sh_l"]
+        d_hip_l = pose["d_hip_l"]
+        chest_fwd = pose["chest_fwd"]
+        head_fwd = pose["head_fwd"]
+
+        c_rx = float(cfg["chest_rx"]) * 0.70
+        c_ry = float(cfg["chest_ry"]) * 0.80
+        c_rz = float(cfg["chest_rz"]) * 0.72
+        w_rx = float(cfg["waist_rx"])
+        w_ry = float(cfg["waist_ry"])
+        w_rz = float(cfg["waist_rz"])
+
+        # Sleek upper ribcage + delicate collarbone bridge
+        cv.draw_ellipsoid(
+            _p("chest_c"),
+            c_rx * s, c_ry * s, c_rz * s,
+            yaw_rad, PID_CHEST, COL_RIGHT,
+        )
+        sh_bridge_rx = float(cfg["sh_x"]) * 0.68
+        cv.draw_ellipsoid(
+            _p("sh_center"),
+            sh_bridge_rx * s, 2.2 * bs * s, c_rz * 0.70 * s,
+            yaw_rad, PID_CHEST, COL_RIGHT, z_bias=0.02,
+        )
+
+        # Subtle anatomical bust contour in solid semantic COL_RIGHT (same PID_CHEST -> zero harsh creases)
+        bust_base = pose["chest_c"] + chest_fwd * (c_rz * 0.50) - d_head * (c_ry * 0.08)
+        for sign in (-1.0, +1.0):
+            bc = bust_base + d_sh_l * (sign * c_rx * 0.36)
+            cv.draw_ellipsoid(
+                _pt(bc),
+                c_rx * 0.42 * s, c_ry * 0.38 * s, c_rz * 0.50 * s,
+                yaw_rad, PID_CHEST, COL_RIGHT, z_bias=0.03,
+            )
+
+        # Cinched narrow hourglass waist
+        cv.draw_ellipsoid(
+            _p("waist_c"),
+            w_rx * 0.50 * s, w_ry * 0.92 * s, w_rz * 0.60 * s,
+            yaw_rad, PID_WAIST, COL_MID, z_bias=0.05,
+        )
+
+        # Sculpted curved pelvis & feminine hip flare
+        cv.draw_ellipsoid(
+            _p("pelvis"),
+            w_rx * 0.96 * s, w_ry * 0.94 * s, w_rz * 0.90 * s,
+            yaw_rad, PID_WAIST, COL_MID, z_bias=0.07,
+        )
+        hip_flare_off = float(cfg["hip_x"]) * 0.66
+        for sign in (-1.0, +1.0):
+            hc = pose["pelvis"] + d_hip_l * (sign * hip_flare_off) - d_waist * (w_ry * 0.24)
+            cv.draw_ellipsoid(
+                _pt(hc),
+                w_rx * 0.56 * s, w_ry * 0.80 * s, w_rz * 0.74 * s,
+                yaw_rad, PID_WAIST, COL_MID, z_bias=0.06,
+            )
+
+        # Slender sculpted neck (works cleanly on both oakhaven_96 and studio_64)
+        fem_neck_r = max(1.9 * bs, float(cfg["neck_r"]) * 0.62)
+        cv.draw_capsule(
+            _p("sh_center"),
+            _p("neck_c"),
+            fem_neck_r * 1.02 * s,
+            fem_neck_r * 0.84 * s,
+            yaw_rad, PID_NECK, COL_RIGHT, z_bias=0.08, steps=8,
+        )
+
+        # Graceful faceless anatomical oval head (editorial mannequin ~4.5-head proportion!)
+        h_rx = float(cfg["head_rx"]) * 0.64
+        h_ry = float(cfg["head_ry"]) * 0.72
+        h_rz = float(cfg["head_rz"]) * 0.66
+        head_c = _p("head_c")
+        cv.draw_ellipsoid(
+            head_c,
+            h_rx * s, h_ry * s, h_rz * s,
+            yaw_rad, PID_HEAD, COL_MID, z_bias=0.45,
+        )
+        jaw_c = pose["head_c"] - d_head * (h_ry * 0.28) + head_fwd * (h_rz * 0.22)
+        cv.draw_ellipsoid(
+            _pt(jaw_c),
+            h_rx * 0.52 * s, h_ry * 0.50 * s, h_rz * 0.54 * s,
+            yaw_rad, PID_HEAD, COL_MID, z_bias=0.46,
+        )
+
+        # Graceful tapered legs (curvy upper thigh -> slender knee -> delicate ankle & foot)
+        leg_ra = float(cfg["leg_ra"]) * 0.96 * s
+        leg_rb = float(cfg["leg_rb"]) * 0.72 * s
+        ankle_r = float(cfg.get("ankle_r", cfg["foot_r"])) * 0.62 * s
+        foot_r = float(cfg["foot_r"]) * 0.64 * s
+
+        cv.draw_capsule(_p("r_hip"), _p("r_knee"), leg_ra, leg_rb, yaw_rad, PID_R_LEG, COL_RIGHT)
+        cv.draw_capsule(_p("r_knee"), _p("r_ankle"), leg_rb, ankle_r, yaw_rad, PID_R_LEG, COL_RIGHT)
+        cv.draw_capsule(_p("r_ankle"), _p("r_toe"), foot_r, foot_r * 0.72, yaw_rad, PID_R_LEG, COL_RIGHT)
+
+        cv.draw_capsule(_p("l_hip"), _p("l_knee"), leg_ra, leg_rb, yaw_rad, PID_L_LEG, COL_LEFT)
+        cv.draw_capsule(_p("l_knee"), _p("l_ankle"), leg_rb, ankle_r, yaw_rad, PID_L_LEG, COL_LEFT)
+        cv.draw_capsule(_p("l_ankle"), _p("l_toe"), foot_r, foot_r * 0.72, yaw_rad, PID_L_LEG, COL_LEFT)
+
+        # Slender tapered arms
+        arm_ra = float(cfg["arm_ra"]) * 0.68 * s
+        arm_rb = float(cfg["arm_rb"]) * 0.62 * s
+        hand_r = float(cfg["hand_r"]) * 0.58 * s
+
+        cv.draw_capsule(_p("r_sh"), _p("r_el"), arm_ra, arm_rb, yaw_rad, PID_R_ARM, COL_RIGHT, z_bias=0.18)
+        cv.draw_capsule(_p("r_el"), _p("r_hand"), arm_rb, hand_r, yaw_rad, PID_R_ARM, COL_RIGHT, z_bias=0.22)
+
+        cv.draw_capsule(_p("l_sh"), _p("l_el"), arm_ra, arm_rb, yaw_rad, PID_L_ARM, COL_LEFT, z_bias=0.18)
+        cv.draw_capsule(_p("l_el"), _p("l_hand"), arm_rb, hand_r, yaw_rad, PID_L_ARM, COL_LEFT, z_bias=0.22)
+
+        # Faceless studio mannequin by default for feminine body style
+        return cv.finalize_pixel_art(dir_code_num, head_c, yaw_rad, cfg, eye_mode="none")
+
+    # --- Default "neutral" mannequin silhouette (100% unchanged!) ---
     # Torso
     cv.draw_ellipsoid(
         _p("chest_c"),
@@ -1264,6 +1419,7 @@ def retarget_skeleton_frames(
     clip_name: str = "",
     eye_mode: str | None = None,
     n_frames_card: int | None = None,
+    body_style: str = "neutral",
 ) -> list[Image.Image]:
     """
     Retargets normalized 3D skeleton frames onto `archetype` and renders crisp pixel-art frames
@@ -1271,6 +1427,8 @@ def retarget_skeleton_frames(
     """
     if archetype not in ARCHETYPES:
         raise ValueError(f"Unknown archetype {archetype!r}; choose from {list(ARCHETYPES.keys())}")
+    if body_style not in ("neutral", "feminine"):
+        raise ValueError(f"Unknown body_style {body_style!r}; expected 'neutral' or 'feminine'")
     cfg = ARCHETYPES[archetype]
     cell = int(cfg["cell"])
     n_card = n_frames_card if n_frames_card is not None else len(frame_joints_list)
@@ -1299,7 +1457,7 @@ def retarget_skeleton_frames(
     clip_pelvis_xz_mean = np.mean(pelvis_xzs, axis=0) if pelvis_xzs else np.zeros(2, dtype=np.float64)
 
     poses = [
-        _retarget_frame_anatomy(fj, rest_joints, cfg, clip_pelvis_xz_mean)
+        _retarget_frame_anatomy(fj, rest_joints, cfg, clip_pelvis_xz_mean, body_style=body_style)
         for fj in frame_joints_list
     ]
 
@@ -1313,12 +1471,14 @@ def retarget_skeleton_frames(
         if abs(ground_dy) > 0.2:
             for p in poses:
                 for k, v in p.items():
-                    if isinstance(v, np.ndarray) and v.shape == (3,) and k not in ("d_head", "chest_fwd"):
+                    if isinstance(v, np.ndarray) and v.shape == (3,) and k not in (
+                        "d_waist", "d_chest", "d_head", "d_sh_l", "d_hip_l", "chest_fwd", "head_fwd"
+                    ):
                         p[k] = v + np.array([0.0, ground_dy, 0.0], dtype=np.float64)
 
     # Measure clip-wide projected 2D envelope at scale=1.0
     yaw_rad = math.radians(yaw_deg)
-    bboxes = [_project_pose_bbox_2d(p, cfg, yaw_rad, pitch_sin, scale=1.0) for p in poses]
+    bboxes = [_project_pose_bbox_2d(p, cfg, yaw_rad, pitch_sin, scale=1.0, body_style=body_style) for p in poses]
     clip_min_x = min(b[0] for b in bboxes)
     clip_max_x = max(b[1] for b in bboxes)
     clip_min_y = min(b[2] for b in bboxes)
@@ -1335,7 +1495,7 @@ def retarget_skeleton_frames(
     scale = max(0.55, min(1.0, scale))
 
     # Re-evaluate projected 2D envelope at chosen scale
-    bboxes_s = [_project_pose_bbox_2d(p, cfg, yaw_rad, pitch_sin, scale=scale) for p in poses]
+    bboxes_s = [_project_pose_bbox_2d(p, cfg, yaw_rad, pitch_sin, scale=scale, body_style=body_style) for p in poses]
     clip_min_x_s = min(b[0] for b in bboxes_s)
     clip_max_x_s = max(b[1] for b in bboxes_s)
     clip_min_y_s = min(b[2] for b in bboxes_s)
@@ -1375,7 +1535,7 @@ def retarget_skeleton_frames(
         im = _render_retargeted_pose(
             pose, cfg, dir_code_num, yaw_deg, pitch_sin,
             scale=cur_scale, shift_sx=fx_shift, shift_sy=fy_shift,
-            clip_eye_mode=clip_eye_mode,
+            clip_eye_mode=clip_eye_mode, body_style=body_style,
         )
 
         # Deterministic post-rasterization guarantee: 0 clipFrames, 0 clampedSlots, 0 seamTouches!
@@ -1393,7 +1553,7 @@ def retarget_skeleton_frames(
             if fw > safe_w or fh > safe_h:
                 shrink = min((safe_w - 2.0) / max(1.0, float(fw)), (safe_h - 2.0) / max(1.0, float(fh)), 0.92)
                 cur_scale = max(0.45, cur_scale * shrink)
-                b_new = _project_pose_bbox_2d(pose, cfg, yaw_rad, pitch_sin, scale=cur_scale)
+                b_new = _project_pose_bbox_2d(pose, cfg, yaw_rad, pitch_sin, scale=cur_scale, body_style=body_style)
                 fx_shift = safe_cx - 0.5 * (b_new[0] + b_new[1])
                 fy_shift = (safe_cy if not is_grounded else 0.0) - (0.5 * (b_new[2] + b_new[3]) if not is_grounded else 0.0)
                 if b_new[3] + fy_shift > safe_y1:
@@ -1403,7 +1563,7 @@ def retarget_skeleton_frames(
                 im = _render_retargeted_pose(
                     pose, cfg, dir_code_num, yaw_deg, pitch_sin,
                     scale=cur_scale, shift_sx=fx_shift, shift_sy=fy_shift,
-                    clip_eye_mode=clip_eye_mode,
+                    clip_eye_mode=clip_eye_mode, body_style=body_style,
                 )
             else:
                 # Pure pixel-exact translation inside safe box (preserves exact crisp pixels!)
@@ -1428,6 +1588,27 @@ def retarget_skeleton_frames(
     return rendered
 
 
+def save_compact_indexed_png(path: Path) -> None:
+    """Losslessly re-saves an RGB PNG as an indexed palette `P`-mode PNG when <= 256 unique colors."""
+    rgb = np.array(Image.open(path).convert("RGB"))
+    codes = (
+        (rgb[..., 0].astype(np.uint32) << 16)
+        | (rgb[..., 1].astype(np.uint32) << 8)
+        | rgb[..., 2].astype(np.uint32)
+    )
+    uniq, inv = np.unique(codes, return_inverse=True)
+    if len(uniq) <= 256:
+        idx_im = Image.fromarray(inv.reshape(rgb.shape[:2]).astype(np.uint8), mode="P")
+        pal: list[int] = []
+        for c in uniq:
+            pal.extend([int((c >> 16) & 0xFF), int((c >> 8) & 0xFF), int(c & 0xFF)])
+        pal.extend([0] * (768 - len(pal)))
+        idx_im.putpalette(pal)
+        idx_im.save(path, optimize=True)
+    else:
+        Image.fromarray(rgb, mode="RGB").save(path, optimize=True)
+
+
 def export_retargeted_action(
     rest_joints: dict[str, np.ndarray],
     frame_joints_list: list[dict[str, np.ndarray]],
@@ -1440,6 +1621,7 @@ def export_retargeted_action(
     clip_name: str = "",
     eye_mode: str | None = None,
     pitch_sin: float = ISO_PITCH_SIN,
+    body_style: str = "neutral",
 ) -> dict[str, Any]:
     """
     Renders and saves a full retargeted action skeleton strip + `#FF00FF` NB3 ref2 card(s)
@@ -1467,6 +1649,7 @@ def export_retargeted_action(
         clip_name=clip_name or action_id,
         eye_mode=eye_mode,
         n_frames_card=n_frames,
+        body_style=body_style,
     )
     sw_frames = [fr.transpose(Image.FLIP_LEFT_RIGHT) for fr in se_frames]
     rows_frames: list[list[Image.Image]] = [se_frames, sw_frames]
@@ -1483,6 +1666,7 @@ def export_retargeted_action(
             clip_name=clip_name or action_id,
             eye_mode=eye_mode,
             n_frames_card=n_frames,
+            body_style=body_style,
         )
         nw_frames = [fr.transpose(Image.FLIP_LEFT_RIGHT) for fr in ne_frames]
         rows_frames.extend([ne_frames, nw_frames])
@@ -1496,25 +1680,6 @@ def export_retargeted_action(
     skel.save(skel_path, optimize=True)
     stats = measure_sheet_stats(skel, cell)
 
-    def _save_compact_card(p: Path) -> None:
-        rgb = np.array(Image.open(p).convert("RGB"))
-        codes = (
-            (rgb[..., 0].astype(np.uint32) << 16)
-            | (rgb[..., 1].astype(np.uint32) << 8)
-            | rgb[..., 2].astype(np.uint32)
-        )
-        uniq, inv = np.unique(codes, return_inverse=True)
-        if len(uniq) <= 256:
-            idx_im = Image.fromarray(inv.reshape(rgb.shape[:2]).astype(np.uint8), mode="P")
-            pal: list[int] = []
-            for c in uniq:
-                pal.extend([int((c >> 16) & 0xFF), int((c >> 8) & 0xFF), int(c & 0xFF)])
-            pal.extend([0] * (768 - len(pal)))
-            idx_im.putpalette(pal)
-            idx_im.save(p, optimize=True)
-        else:
-            Image.fromarray(rgb, mode="RGB").save(p, optimize=True)
-
     def _pack(frames: list[Image.Image], suffix: str) -> dict[str, Any]:
         if n_frames == 8 and cfg.get("nb3_grid_2x4") is not None:
             p = card_dir / f"ref2_{action_id}_{suffix}_2x4.png"
@@ -1522,7 +1687,7 @@ def export_retargeted_action(
         else:
             p = card_dir / f"ref2_{action_id}_{suffix}.png"
             meta = pack_1x4_card(frames[:4], cfg, p)
-        _save_compact_card(p)
+        save_compact_indexed_png(p)
         return meta
 
     m_se = _pack(se_frames, "SE")
@@ -1544,6 +1709,7 @@ def export_retargeted_action(
         "cell": cell,
         "frames": n_frames,
         "dirs": dirs,
+        "bodyStyle": body_style,
         "skeletonPath": str(skel_path),
         "ref2CardSEPath": m_se["path"],
         "ref2CardNEPath": card_ne_path,
@@ -1551,6 +1717,233 @@ def export_retargeted_action(
         "clampedSlots": clamped,
         "seamTouches": seams,
         "cardsBuilt": cards_built,
+    }
+
+
+TURNTABLE_4_ANGLES: tuple[tuple[int, str, float], ...] = (
+    (0, "S", 0.0),
+    (1, "SE", 45.0),
+    (2, "E", 90.0),
+    (3, "NE", 135.0),
+)
+
+
+def render_turntable_pose_frames(
+    rest_joints: dict[str, np.ndarray],
+    pose_joints: dict[str, np.ndarray],
+    archetype: str,
+    *,
+    pitch_sin: float = ISO_PITCH_SIN,
+    body_style: str = "feminine",
+    height_mode: str = "stand",
+    eye_mode: str = "none",
+) -> list[Image.Image]:
+    """
+    Renders a single 3D pose from 4 canonical studio turnaround angles:
+      Slot 0: Front (`S`, yaw 0 deg)
+      Slot 1: 3/4 Front (`SE`, yaw +45 deg)
+      Slot 2: Side Profile (`E`, yaw +90 deg)
+      Slot 3: 3/4 Back (`NE`, yaw +135 deg)
+    Uses ONE uniform scale across all 4 angles so proportions never jump on turntable rotation,
+    places lowest contact point cleanly on the floor plane, and guarantees 0 clips / 0 clamps / 0 seams.
+    """
+    if archetype not in ARCHETYPES:
+        raise ValueError(f"Unknown archetype {archetype!r}")
+    cfg = ARCHETYPES[archetype]
+    cell = int(cfg["cell"])
+    safe_x0, safe_x1, safe_y0, safe_y1 = _safe_cell_bounds(cfg, n_frames=4)
+    safe_w = float(safe_x1 - safe_x0 + 1)
+    safe_h = float(safe_y1 - safe_y0 + 1)
+    safe_cx = 0.5 * (safe_x0 + safe_x1)
+    safe_cy = 0.5 * (safe_y0 + safe_y1)
+
+    # Center horizontally on pelvis
+    if "r_hip" in pose_joints and "l_hip" in pose_joints:
+        pelv_src = 0.5 * (pose_joints["r_hip"] + pose_joints["l_hip"])
+    else:
+        pelv_src = pose_joints.get("hips", np.zeros(3, dtype=np.float64))
+    pelvis_xz = np.array([pelv_src[0], pelv_src[2]], dtype=np.float64)
+
+    pose = _retarget_frame_anatomy(pose_joints, rest_joints, cfg, pelvis_xz, body_style=body_style)
+
+    # Ground exact lowest body contact point cleanly on the floor plane (`ankle_y0`)
+    contact_keys = (
+        "r_ankle", "l_ankle", "r_toe", "l_toe",
+        "r_knee", "l_knee", "pelvis", "r_hip", "l_hip",
+        "r_hand", "l_hand", "r_el", "l_el", "chest_c", "head_c",
+    )
+    min_y = min(float(pose[k][1]) for k in contact_keys)
+    ankle_y0 = float(cfg["ankle_y0"])
+    ground_dy = ankle_y0 - min_y
+    if abs(ground_dy) > 1e-4:
+        for k, v in pose.items():
+            if isinstance(v, np.ndarray) and v.shape == (3,) and k not in (
+                "d_waist", "d_chest", "d_head", "d_sh_l", "d_hip_l", "chest_fwd", "head_fwd"
+            ):
+                pose[k] = v + np.array([0.0, ground_dy, 0.0], dtype=np.float64)
+
+    # Re-center XZ around 3D body midpoint so wide lying/split poses pivot cleanly around center
+    xs_3d = [float(pose[k][0]) for k in contact_keys]
+    zs_3d = [float(pose[k][2]) for k in contact_keys]
+    mid_x = 0.5 * (min(xs_3d) + max(xs_3d))
+    mid_z = 0.5 * (min(zs_3d) + max(zs_3d))
+    for k, v in pose.items():
+        if isinstance(v, np.ndarray) and v.shape == (3,) and k not in (
+            "d_waist", "d_chest", "d_head", "d_sh_l", "d_hip_l", "chest_fwd", "head_fwd"
+        ):
+            pose[k] = v - np.array([mid_x, 0.0, mid_z], dtype=np.float64)
+
+    # Measure 2D envelope across all 4 turnaround angles to find one crisp uniform scale
+    bboxes = [
+        _project_pose_bbox_2d(pose, cfg, math.radians(yaw), pitch_sin, scale=1.0, body_style=body_style)
+        for _, _, yaw in TURNTABLE_4_ANGLES
+    ]
+    max_w = max(b[1] - b[0] for b in bboxes)
+    max_h = max(b[3] - b[2] for b in bboxes)
+
+    scale = 1.0
+    if max_w > safe_w - 1.5:
+        scale = min(scale, (safe_w - 2.0) / max_w)
+    if max_h > safe_h - 1.5:
+        scale = min(scale, (safe_h - 2.0) / max_h)
+    scale = max(0.46, min(1.0, scale))
+
+    bboxes_s = [
+        _project_pose_bbox_2d(pose, cfg, math.radians(yaw), pitch_sin, scale=scale, body_style=body_style)
+        for _, _, yaw in TURNTABLE_4_ANGLES
+    ]
+    all_min_y = min(b[2] for b in bboxes_s)
+    all_max_y = max(b[3] for b in bboxes_s)
+
+    is_low_floor = height_mode in ("lie", "sit", "crouch")
+    if is_low_floor:
+        # Rest cleanly in lower-middle of cell so floor poses sit naturally on the ground plane
+        target_bottom = safe_y1 - max(2.0, safe_h * 0.08)
+        base_shift_y = target_bottom - all_max_y
+        if all_min_y + base_shift_y < safe_y0:
+            base_shift_y = safe_cy - 0.5 * (all_min_y + all_max_y)
+    else:
+        base_shift_y = 0.0
+        if all_max_y > safe_y1:
+            base_shift_y = safe_y1 - all_max_y
+        if all_min_y + base_shift_y < safe_y0:
+            base_shift_y = safe_y0 - all_min_y
+
+    frames: list[Image.Image] = []
+    for idx, (dnum, _dcode, yaw) in enumerate(TURNTABLE_4_ANGLES):
+        bx0, bx1, by0, by1 = bboxes_s[idx]
+        fx_shift = safe_cx - 0.5 * (bx0 + bx1)
+        fy_shift = base_shift_y
+        if by0 + fy_shift < safe_y0:
+            fy_shift = safe_y0 - by0
+        elif by1 + fy_shift > safe_y1:
+            fy_shift = safe_y1 - by1
+
+        cur_scale = scale
+        im = _render_retargeted_pose(
+            pose, cfg, dnum, yaw, pitch_sin,
+            scale=cur_scale, shift_sx=fx_shift, shift_sy=fy_shift,
+            clip_eye_mode=eye_mode, body_style=body_style,
+        )
+
+        # Deterministic post-rasterization zero-clip / zero-clamp guard
+        for _attempt in range(5):
+            arr = np.array(im)
+            ys, xs = np.where(arr[..., 3] > 0)
+            if len(ys) == 0:
+                break
+            x0, x1 = int(xs.min()), int(xs.max())
+            y0, y1 = int(ys.min()), int(ys.max())
+            if x0 >= safe_x0 and x1 <= safe_x1 and y0 >= safe_y0 and y1 <= safe_y1:
+                break
+            fw = x1 - x0 + 1
+            fh = y1 - y0 + 1
+            if fw > safe_w or fh > safe_h:
+                shrink = min((safe_w - 2.0) / max(1.0, float(fw)), (safe_h - 2.0) / max(1.0, float(fh)), 0.92)
+                cur_scale = max(0.38, cur_scale * shrink)
+                bn = _project_pose_bbox_2d(pose, cfg, math.radians(yaw), pitch_sin, scale=cur_scale, body_style=body_style)
+                fx_shift = safe_cx - 0.5 * (bn[0] + bn[1])
+                fy_shift = safe_cy - 0.5 * (bn[2] + bn[3])
+                im = _render_retargeted_pose(
+                    pose, cfg, dnum, yaw, pitch_sin,
+                    scale=cur_scale, shift_sx=fx_shift, shift_sy=fy_shift,
+                    clip_eye_mode=eye_mode, body_style=body_style,
+                )
+            else:
+                dx = (safe_x0 - x0) if x0 < safe_x0 else ((safe_x1 - x1) if x1 > safe_x1 else 0)
+                dy = (safe_y0 - y0) if y0 < safe_y0 else ((safe_y1 - y1) if y1 > safe_y1 else 0)
+                shifted = Image.new("RGBA", (cell, cell), (0, 0, 0, 0))
+                shifted.paste(im.crop((x0, y0, x1 + 1, y1 + 1)), (x0 + dx, y0 + dy))
+                im = shifted
+                break
+
+        frames.append(im)
+
+    return frames
+
+
+def export_turntable_pose(
+    rest_joints: dict[str, np.ndarray],
+    pose_joints: dict[str, np.ndarray],
+    archetype: str,
+    action_id: str,
+    out_dir: str | Path,
+    *,
+    body_style: str = "feminine",
+    height_mode: str = "stand",
+    pitch_sin: float = ISO_PITCH_SIN,
+) -> dict[str, Any]:
+    """
+    Exports a 4-angle studio turntable photo pose (`S / SE / E / NE`):
+      - `<action_id>_skeleton.png`: `(cell*4, cell*2)` (Row 0: S/SE/E/NE, Row 1: mirrored)
+      - `cards/ref2_<action_id>_SE.png`: indexed `P`-mode `#FF00FF` NB3 turnaround card
+    """
+    cfg = ARCHETYPES[archetype]
+    cell = int(cfg["cell"])
+    out_root = Path(out_dir)
+    card_dir = out_root / "cards"
+    out_root.mkdir(parents=True, exist_ok=True)
+    card_dir.mkdir(parents=True, exist_ok=True)
+
+    turn_frames = render_turntable_pose_frames(
+        rest_joints,
+        pose_joints,
+        archetype,
+        pitch_sin=pitch_sin,
+        body_style=body_style,
+        height_mode=height_mode,
+    )
+    mirror_frames = [fr.transpose(Image.FLIP_LEFT_RIGHT) for fr in turn_frames]
+
+    skel = Image.new("RGBA", (cell * 4, cell * 2), (0, 0, 0, 0))
+    for r_i, row in enumerate((turn_frames, mirror_frames)):
+        for f_i, fr in enumerate(row):
+            skel.paste(fr, (f_i * cell, r_i * cell))
+
+    skel_path = out_root / f"{action_id}_skeleton.png"
+    skel.save(skel_path, optimize=True)
+    stats = measure_sheet_stats(skel, cell)
+
+    card_path = card_dir / f"ref2_{action_id}_SE.png"
+    meta = pack_1x4_card(turn_frames, cfg, card_path)
+    save_compact_indexed_png(card_path)
+
+    return {
+        "id": action_id,
+        "archetype": archetype,
+        "cell": cell,
+        "frames": 4,
+        "dirs": 2,
+        "bodyStyle": body_style,
+        "slotLayout": "turntable_4",
+        "slotAngles": ["S", "SE", "E", "NE"],
+        "skeletonPath": str(skel_path),
+        "ref2CardSEPath": meta["path"],
+        "ref2CardNEPath": None,
+        "stats": stats,
+        "clampedSlots": int(meta["clampedSlots"]),
+        "seamTouches": int(meta["seamTouches"]),
+        "cardsBuilt": 1,
     }
 
 

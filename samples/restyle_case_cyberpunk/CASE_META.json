@@ -1,6 +1,8 @@
 {
   "id": "restyle_case_cyberpunk",
-  "title": "实战案例：东京都市少女母版 ➜ 一句话改赛博霓虹黑客少女 ➜ 8帧 V4 IK 流畅行走",
+  "title": "Case Study: Tokyo Urban Starter -> One-Line Cyberpunk Neon Hacker Restyle -> 8-Frame V4 IK Walk",
+  "enLabel": "Cyberpunk Neon Hacker Restyle Case Study",
+  "ruLabel": "Кейс рестайлинга: киберпанк-хакерша (8 кадров ходьбы)",
   "starter": "starters/studio_64/jp_urban_starter.png",
   "starterCard": "starters/studio_64/jp_urban_nb3_card.png",
   "ref1": "samples/restyle_case_cyberpunk/cyber_hacker_ref1.png",

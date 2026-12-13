@@ -1,6 +1,8 @@
 {
   "id": "modern_boy",
-  "name": "现代少年男主（都市日常风）",
+  "name": "Modern Urban Boy (Everyday Style)",
+  "enLabel": "Modern Urban Boy (Everyday Style)",
+  "ruLabel": "Современный городской юноша (повседневный стиль)",
   "ref1": "samples/modern_boy/ref1_modern_boy.png",
   "dir": "SE",
   "kind": "walk",

@@ -763,8 +763,9 @@ def build_archetype_locomotion(
         n_rows = len(pdef["dirs"])
 
         loco_meta[persp_id] = {
-            "label": pdef["label"],
+            "label": pdef["en_label"],
             "enLabel": pdef["en_label"],
+            "ruLabel": pdef["ru_label"],
             "dirs": [{"code": dc, "dirNum": dn, "yaw": yw} for dn, dc, yw in pdef["dirs"]],
             "canonicalDirs": [dc for _, dc, _ in pdef["dirs"][: pdef["canonical_count"]]],
             "cycles": {},
@@ -886,18 +887,34 @@ def build_archetype_actions(
 
         card_se_path = card_dir / f"ref2_{act_id}_SE.png"
         m_se = pack_1x4_card(se_frames, cfg, card_se_path)
-        audit["clampedSlots"] += m_se["clampedSlots"]
-        audit["seamTouches"] += m_se["seamTouches"]
+        act_clamped = int(m_se["clampedSlots"])
+        act_seams = int(m_se["seamTouches"])
+        audit["clampedSlots"] += act_clamped
+        audit["seamTouches"] += act_seams
         audit["cardsBuilt"] += 1
 
         if write_legacy_se_alias:
             legacy_se_path = card_dir / f"ref2_{act_id}.png"
             Image.open(card_se_path).save(legacy_se_path, optimize=True)
 
+        card_ne_path: Path | None = None
+        if ne_frames is not None:
+            card_ne_path = card_dir / f"ref2_{act_id}_NE.png"
+            m_ne = pack_1x4_card(ne_frames, cfg, card_ne_path)
+            act_clamped += int(m_ne["clampedSlots"])
+            act_seams += int(m_ne["seamTouches"])
+            audit["clampedSlots"] += int(m_ne["clampedSlots"])
+            audit["seamTouches"] += int(m_ne["seamTouches"])
+            audit["cardsBuilt"] += 1
+
+        stats["clampedSlots"] = act_clamped
+        stats["seamTouches"] = act_seams
+
         entry: dict[str, Any] = {
             "id": act_id,
             "label": adef["label"],
             "enLabel": adef["enLabel"],
+            "ruLabel": adef.get("ruLabel", adef["enLabel"]),
             "cat": adef["cat"],
             "heightMode": adef["heightMode"],
             "dirs": n_dirs,
@@ -910,12 +927,7 @@ def build_archetype_actions(
             "ref2CardSE": _rel(card_se_path),
         }
 
-        if ne_frames is not None:
-            card_ne_path = card_dir / f"ref2_{act_id}_NE.png"
-            m_ne = pack_1x4_card(ne_frames, cfg, card_ne_path)
-            audit["clampedSlots"] += m_ne["clampedSlots"]
-            audit["seamTouches"] += m_ne["seamTouches"]
-            audit["cardsBuilt"] += 1
+        if card_ne_path is not None:
             entry["ref2CardNE"] = _rel(card_ne_path)
 
         entries.append(entry)

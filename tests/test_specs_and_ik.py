@@ -102,6 +102,8 @@ def test_zero_import_time_makedirs_side_effects(monkeypatch: pytest.MonkeyPatch)
         "pixel_character_craft.importers.glb_retarget",
         "pixel_character_craft.importers.bvh_retarget",
         "pixel_character_craft.importers.cc0_library",
+        "pixel_character_craft.importers.landmark_retarget",
+        "pixel_character_craft.importers.cmu_mocap",
     ):
         mod = importlib.import_module(mod_name)
         importlib.reload(mod)

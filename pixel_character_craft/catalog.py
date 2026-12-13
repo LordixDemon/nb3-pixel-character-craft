@@ -56,8 +56,9 @@ def build_library(
 
     for pid, pdef in MANNEQUIN_PERSPECTIVES.items():
         manifest["perspectives"][pid] = {
-            "label": pdef["label"],
+            "label": pdef["en_label"],
             "enLabel": pdef["en_label"],
+            "ruLabel": pdef["ru_label"],
             "dirs": [{"code": dc, "dirNum": dn, "yaw": yw} for dn, dc, yw in pdef["dirs"]],
             "canonicalCount": pdef["canonical_count"],
         }
@@ -72,15 +73,19 @@ def build_library(
 
         arch_entry: dict[str, Any] = {
             "id": aid,
-            "name": cfg["name"],
+            "name": cfg["en_name"],
             "enName": cfg["en_name"],
+            "ruName": cfg["ru_name"],
             "cell": int(cfg["cell"]),
             "footY": int(cfg["foot_y"]),
             "headRatio": float(cfg["head_ratio"]),
             "targetH": cfg["target_h"],
             "ratio": cfg["ratio"],
+            "ruRatio": cfg["ru_ratio"],
             "games": cfg["games"],
+            "ruGames": cfg["ru_games"],
             "styleNote": cfg["style_note"],
+            "ruStyleNote": cfg["ru_style_note"],
             "nb3Grid": list(cfg["nb3_grid"]),
             "nb3CardSize1x4": list(cfg["card_size_1x4"]),
             "nb3Scale1x4": int(cfg["nb3_scale_1x4"]),

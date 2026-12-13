@@ -2,26 +2,38 @@
   "styles": [
     {
       "id": "jp_urban",
-      "name": "1. 日系都市风",
+      "name": "1. Japanese Urban Indie",
       "enName": "Japanese Urban Indie",
-      "sub": "东京少女 · 针织开衫 + 酒红围巾",
-      "games": "Eastward · Persona 像素",
+      "ruName": "1. Японский городской стиль",
+      "enLabel": "Japanese Urban Indie",
+      "ruLabel": "Японский городской стиль",
+      "sub": "Tokyo student · Knit cardigan + burgundy scarf",
+      "ruSub": "Токийская героиня · Кардиган и бордовый шарф",
+      "games": "Eastward · Persona Pixel",
       "ref1": "samples/styles/ref1_jp_urban.png"
     },
     {
       "id": "cn_wuxia",
-      "name": "2. 中华武侠风",
-      "enName": "Chinese Wuxia Martial",
-      "sub": "江湖剑客 · 墨青交领 + 玉佩",
-      "games": "青云仙镇 · Witchbrook 国风",
+      "name": "2. Eastern Wuxia Martial",
+      "enName": "Eastern Wuxia Martial",
+      "ruName": "2. Восточный стиль Уся",
+      "enLabel": "Eastern Wuxia Martial",
+      "ruLabel": "Восточный стиль Уся",
+      "sub": "Wandering swordsman · Ink-teal robe + jade pendant",
+      "ruSub": "Странствующий мечник · Лазурные одежды и нефритовый амулет",
+      "games": "Qingyun Town · Witchbrook Eastern",
       "ref1": "samples/styles/ref1_cn_wuxia.png"
     },
     {
       "id": "west_fantasy",
-      "name": "3. 西方奇幻风",
+      "name": "3. Western Fantasy JRPG",
       "enName": "Western Fantasy JRPG",
-      "sub": "圣骑游侠 · 银金肩甲 + 披风",
-      "games": "Sea of Stars · 复古战棋",
+      "ruName": "3. Западное фэнтези JRPG",
+      "enLabel": "Western Fantasy JRPG",
+      "ruLabel": "Западное фэнтези JRPG",
+      "sub": "Paladin ranger · Silver-gold pauldrons + cape",
+      "ruSub": "Рыцарь-рейнджер · Наплечники и плащ",
+      "games": "Sea of Stars · Retro Tactical RPG",
       "ref1": "samples/styles/ref1_west_fantasy.png"
     }
   ],

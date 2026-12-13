@@ -10,6 +10,7 @@ from __future__ import annotations
 import base64
 import json
 import math
+import re
 import struct
 from pathlib import Path
 
@@ -19,16 +20,21 @@ from PIL import Image
 
 from pixel_character_craft.cli import main as cli_main
 from pixel_character_craft.importers import (
+    ALL_CATEGORIES,
     BvhAnimationReader,
     CANONICAL_CATEGORIES,
     GlbAnimationReader,
+    MEDIAPIPE_REST_JOINTS,
+    convert_mediapipe_world_to_joints,
     detect_coordinate_normalization,
     export_retargeted_action,
+    export_turntable_pose,
     import_bvh_clip,
     import_glb_clips,
     map_humanoid_bones,
     quat_slerp,
     retarget_skeleton_frames,
+    sample_cmu_active_frames,
 )
 from pixel_character_craft.specs import ACTION_SPECS, COL_LEFT, COL_RIGHT
 
@@ -483,18 +489,163 @@ def test_cli_import_glb_and_import_bvh_smoke(tmp_path: Path) -> None:
 
 
 # ==============================================================================
-# Integration Test: Full 231-Action CC0 Library Catalog & Zero-Defect Audit
+# Unit Tests: Feminine Contour, Turntable Export, MediaPipe 3D & CMU Sampling
 # ==============================================================================
+
+
+def test_feminine_body_style_and_turntable_export(tmp_path: Path) -> None:
+    """Verifies feminine hourglass contour & 4-angle turntable card export with zero defects."""
+    neutral_frames = retarget_skeleton_frames(
+        MEDIAPIPE_REST_JOINTS, [MEDIAPIPE_REST_JOINTS], "oakhaven_96", body_style="neutral"
+    )
+    default_frames = retarget_skeleton_frames(
+        MEDIAPIPE_REST_JOINTS, [MEDIAPIPE_REST_JOINTS], "oakhaven_96"
+    )
+    fem_frames = retarget_skeleton_frames(
+        MEDIAPIPE_REST_JOINTS, [MEDIAPIPE_REST_JOINTS], "oakhaven_96", body_style="feminine"
+    )
+    # Default MUST remain bit-exact identical to explicit "neutral"
+    assert np.array_equal(np.array(neutral_frames[0]), np.array(default_frames[0]))
+    # Feminine silhouette MUST differ visibly from neutral silhouette
+    assert not np.array_equal(np.array(neutral_frames[0]), np.array(fem_frames[0]))
+
+    for aid, expected_card_size in (("oakhaven_96", (2688, 1512)), ("studio_64", (2560, 1440))):
+        rep = export_turntable_pose(
+            MEDIAPIPE_REST_JOINTS,
+            MEDIAPIPE_REST_JOINTS,
+            aid,
+            "test_turn_pose",
+            tmp_path / aid,
+            body_style="feminine",
+            height_mode="stand",
+        )
+        assert rep["slotLayout"] == "turntable_4"
+        assert rep["slotAngles"] == ["S", "SE", "E", "NE"]
+        assert rep["stats"]["clipFrames"] == 0
+        assert rep["clampedSlots"] == 0
+        assert rep["seamTouches"] == 0
+        card_im = Image.open(rep["ref2CardSEPath"])
+        assert card_im.size == expected_card_size
+        assert card_im.mode == "P"
+
+
+def test_mediapipe_landmark_conversion_right_handed_and_portrait_legs() -> None:
+    """Verifies MediaPipe -> PCC right-handed conversion, 180-deg Z-roll recovery & portrait legs."""
+    # Construct synthetic upright MediaPipe 33x4 world pose (+X left, +Y down, -Z forward)
+    w = np.zeros((33, 4), dtype=np.float64)
+    w[:, 3] = 0.99
+    w[0, :3] = [0.0, -0.62, -0.20]    # nose
+    w[7, :3] = [+0.08, -0.62, -0.04]  # left ear
+    w[8, :3] = [-0.08, -0.62, -0.04]  # right ear
+    w[11, :3] = [+0.16, -0.48, 0.0]   # left shoulder
+    w[12, :3] = [-0.16, -0.48, 0.0]   # right shoulder
+    w[13, :3] = [+0.22, -0.26, -0.05] # left elbow
+    w[14, :3] = [-0.22, -0.26, -0.05] # right elbow
+    w[15, :3] = [+0.14, -0.35, -0.22] # left wrist (raised in front)
+    w[16, :3] = [-0.14, -0.35, -0.22] # right wrist
+    w[19, :3] = [+0.10, -0.38, -0.25] # left index
+    w[20, :3] = [-0.10, -0.38, -0.25] # right index
+    w[23, :3] = [+0.10, 0.0, 0.0]     # left hip
+    w[24, :3] = [-0.10, 0.0, 0.0]     # right hip
+    w[25, :3] = [+0.10, +0.40, 0.0]   # left knee
+    w[26, :3] = [-0.10, +0.40, 0.0]   # right knee
+    w[27, :3] = [+0.10, +0.80, 0.0]   # left ankle
+    w[28, :3] = [-0.10, +0.80, 0.0]   # right ankle
+    w[31, :3] = [+0.10, +0.84, -0.12] # left toe
+    w[32, :3] = [-0.10, +0.84, -0.12] # right toe
+
+    j = convert_mediapipe_world_to_joints(
+        w, angle_key="\u6b63\u9762", line_name="Glamour", cls_name="Standing", pose_name="Standing pose"
+    )
+    assert j["head"][1] > j["chest"][1] > j["hips"][1] > j["r_ankle"][1]
+    assert j["l_shoulder"][0] > 0.0 and j["r_shoulder"][0] < 0.0
+    assert j["r_hand"][2] > j["chest"][2]  # hands raised in front (+Z)
+
+    # Test 180-deg Z-rolled upside-down detection recovery
+    w_inv = w.copy()
+    w_inv[:, 0] = -w_inv[:, 0]
+    w_inv[:, 1] = -w_inv[:, 1]
+    j_rec = convert_mediapipe_world_to_joints(
+        w_inv, angle_key="\u6b63\u9762", line_name="Everyday", cls_name="Kneeling", pose_name="Kneeling hands up"
+    )
+    assert j_rec["head"][1] > j_rec["hips"][1] > j_rec["r_ankle"][1]
+    assert j_rec["l_shoulder"][0] > j_rec["r_shoulder"][0]
+
+    # Test Portrait waist-up crop with occluded mangled lower body (vis=0.01) -> clean standing legs!
+    w_pt = w.copy()
+    for idx in (25, 26, 27, 28, 31, 32):
+        w_pt[idx, :3] = [0.0, -0.2, +0.5]  # garbage legs above hips!
+        w_pt[idx, 3] = 0.01
+    j_pt = convert_mediapipe_world_to_joints(
+        w_pt, angle_key="\u6b63\u9762", line_name="Portrait", cls_name="Cute gestures", pose_name="Heart gesture"
+    )
+    assert j_pt["r_ankle"][1] < j_pt["hips"][1] - 0.60
+    assert j_pt["l_ankle"][1] < j_pt["hips"][1] - 0.60
+
+
+def test_cmu_active_motion_window_sampling(tmp_path: Path) -> None:
+    """Verifies active-window trimming drops leading/trailing T-pose pauses and captures peak motion."""
+    bvh_p = _write_synthetic_bvh(tmp_path / "cmu_test.bvh", facing_sign=+1.0)
+    # Expand synthetic BVH with 20 leading idle frames, 8 dynamic arm-swing frames, 20 trailing idle frames
+    base_txt = bvh_p.read_text(encoding="utf-8")
+    hier, _motion = base_txt.split("MOTION", 1)
+    idle_row = "0 0 0  " + " ".join(["0 0 0"] * 17)
+    dyn_rows = [
+        "0 2 0  0 0 0   0 0 0   0 5 0   0 0 0   0 -40 0   0 -15 0   " + " ".join(["0 0 0"] * 11),
+        "0 4 0  0 0 0   0 0 0   0 8 0   0 0 0   0 -95 0   0 -35 0   " + " ".join(["0 0 0"] * 11),
+        "0 6 0  0 0 0   0 0 0   0 10 0  0 0 0   0 -140 0  0 -45 0   " + " ".join(["0 0 0"] * 11),
+        "0 3 0  0 0 0   0 0 0   0 4 0   0 0 0   0 -70 0   0 -25 0   " + " ".join(["0 0 0"] * 11),
+        "0 1 0  0 0 0   0 0 0   0 2 0   0 0 0   0 -20 0   0 -10 0   " + " ".join(["0 0 0"] * 11),
+    ]
+    rows = [idle_row] * 20 + dyn_rows + [idle_row] * 20
+    full_txt = f"{hier}MOTION\nFrames: {len(rows)}\nFrame Time: 0.040000\n" + "\n".join(rows) + "\n"
+    bvh_long = tmp_path / "cmu_padded.bvh"
+    bvh_long.write_text(full_txt, encoding="utf-8")
+
+    reader = BvhAnimationReader(bvh_long)
+    rest_j, frames_j, dur = sample_cmu_active_frames(reader, n_frames=4)
+    assert len(frames_j) == 4
+    assert dur > 0.0
+    # At least one sampled frame MUST capture the high arm raise from the active middle burst!
+    max_arm_fwd = max(float(f["r_hand"][2] - f["r_shoulder"][2]) for f in frames_j)
+    assert max_arm_fwd > 20.0, f"Active motion burst was missed: max_arm_fwd={max_arm_fwd}"
+
+
+# ==============================================================================
+# Integration Tests: Zero-CJK Policy & Full 600+ Library Zero-Defect Audit
+# ==============================================================================
+
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
+
+
+def test_zero_cjk_in_code_and_catalogs() -> None:
+    """Asserts ZERO Chinese/CJK/fullwidth characters across Python source, catalogs, starters & sample metadata."""
+    targets: list[Path] = []
+    targets.extend(sorted((REPO_ROOT / "pixel_character_craft").rglob("*.py")))
+    targets.extend(sorted((REPO_ROOT / "mannequins").rglob("*.json")))
+    targets.append(REPO_ROOT / "mannequins" / "CREDITS_CC0.md")
+    targets.append(REPO_ROOT / "starters" / "STARTER_CATALOG.json")
+    targets.extend(sorted((REPO_ROOT / "samples").rglob("*_META.json")))
+
+    offenders: list[str] = []
+    for p in targets:
+        assert p.exists(), f"Expected file missing: {p}"
+        txt = p.read_text(encoding="utf-8")
+        hits = _CJK_RE.findall(txt)
+        if hits:
+            offenders.append(f"{p.relative_to(REPO_ROOT)}: {len(hits)} CJK chars (sample: {''.join(hits[:10])})")
+    assert not offenders, "CJK characters found:\n" + "\n".join(offenders)
 
 
 def test_full_cc0_catalog_integrity_and_zero_defects() -> None:
     """
-    Verifies our rebuilt CC0 library in `mannequins/`:
+    Verifies our unified 600+ open commercial pose & animation library in `mannequins/`:
       - All 17 built-in IK actions preserved with exact original `dirs`
-      - >= 180 real CC0 KayKit + Quaternius actions present (total >= 197)
-      - All 10 canonical categories populated
-      - Every single entry has `enLabel`, `ruLabel` (Cyrillic), `source`, `license == CC0-1.0`,
-        `tags`, `defaultDurations`, valid files on disk, `clipFrames == 0`
+      - 130 KayKit + 84 Quaternius + 225 Opensegra/Shisei 3D Photo Poses + 162 CMU Mocap BVH (>= 600 total!)
+      - All 23 unified categories populated
+      - Every single entry has `enLabel`, `ruLabel` (Cyrillic), `kind`, `slotLayout`, `bodyStyle`,
+        `source`, `sourcePack`, valid open commercial `license`, `tags`, `defaultDurations`,
+        existing PNG files on disk, and `clipFrames == 0`, `clampedSlots == 0`, `seamTouches == 0`
       - Global audit: `clipFrames == 0`, `clampedSlots == 0`, `seamTouches == 0`
     """
     man_cat = json.loads((MAN_ROOT / "MANNEQUIN_CATALOG.json").read_text(encoding="utf-8"))
@@ -504,7 +655,8 @@ def test_full_cc0_catalog_integrity_and_zero_defects() -> None:
     assert (MAN_ROOT / "CREDITS_CC0.md").exists()
 
     builtin_dirs = {a["id"]: int(a["dirs"]) for a in ACTION_SPECS}
-    canonical_cat_ids = {c["id"] for c in CANONICAL_CATEGORIES}
+    all_cat_ids = {c["id"] for c in ALL_CATEGORIES}
+    valid_licenses = {"CC0-1.0", "MIT", "MIT / CC0-1.0", "Public Domain (CMU)"}
 
     for aid, cat_rel, path_base, card_size in (
         ("studio_64", "actions/ACTIONS_CATALOG.json", REPO_ROOT, [2560, 1440]),
@@ -514,7 +666,7 @@ def test_full_cc0_catalog_integrity_and_zero_defects() -> None:
         actions = cat["actions"]
         assert cat["actionCount"] == len(actions)
         assert cat["nb3CardSize1x4"] == card_size
-        assert len(actions) >= 197, f"{aid} expected >=197 actions, got {len(actions)}"
+        assert len(actions) >= 600, f"{aid} expected >=600 actions, got {len(actions)}"
 
         by_id = {a["id"]: a for a in actions}
         assert len(by_id) == len(actions), f"Duplicate action IDs in {aid}"
@@ -525,21 +677,30 @@ def test_full_cc0_catalog_integrity_and_zero_defects() -> None:
             assert by_id[bid]["dirs"] == bdirs
             assert by_id[bid]["source"] == "Built-in IK"
 
-        # Count CC0 imported actions & verify all 10 canonical categories populated
-        cc0_imported = [a for a in actions if a["source"] != "Built-in IK"]
-        assert len(cc0_imported) >= 180
+        # Verify all 23 categories populated
         seen_cats = {a["cat"] for a in actions}
-        assert seen_cats == canonical_cat_ids, f"Categories mismatch: {seen_cats ^ canonical_cat_ids}"
+        assert seen_cats == all_cat_ids, f"Categories mismatch: {seen_cats ^ all_cat_ids}"
+
+        photo_cnt = sum(1 for a in actions if a["kind"] == "photo_pose")
+        cmu_cnt = sum(1 for a in actions if a["sourcePack"] == "cmu_mocap")
+        assert photo_cnt == 225, f"Expected 225 photo poses in {aid}, got {photo_cnt}"
+        assert cmu_cnt >= 150, f"Expected >=150 CMU mocap clips in {aid}, got {cmu_cnt}"
 
         for a in actions:
             assert a["enLabel"].strip()
             assert a["ruLabel"].strip()
             assert any("\u0400" <= ch <= "\u04ff" for ch in a["ruLabel"]), f"Missing Russian label: {a['id']}"
-            assert a["license"] == "CC0-1.0"
+            assert a["kind"] in ("animation", "photo_pose")
+            assert a["slotLayout"] in ("motion_4", "turntable_4")
+            assert a["bodyStyle"] in ("neutral", "feminine")
+            assert a["sourcePack"].strip()
+            assert a["license"] in valid_licenses, f"Unexpected license on {a['id']}: {a['license']}"
             assert isinstance(a["tags"], list) and len(a["tags"]) >= 2
             assert a["frameCount"] == 4
             assert len(a["defaultDurations"]) == 4
             assert a["stats"]["clipFrames"] == 0, f"Clip detected on {aid}/{a['id']}"
+            assert a["stats"].get("clampedSlots", 0) == 0, f"Clamp detected on {aid}/{a['id']}"
+            assert a["stats"].get("seamTouches", 0) == 0, f"Seam touch detected on {aid}/{a['id']}"
             assert (path_base / a["skeleton"]).exists(), f"Missing skeleton: {a['skeleton']}"
             assert (path_base / a["ref2CardSE"]).exists(), f"Missing SE card: {a['ref2CardSE']}"
             if a["dirs"] == 4:
