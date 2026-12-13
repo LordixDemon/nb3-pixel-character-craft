@@ -640,7 +640,7 @@ def pack_1x4_card(
 
     up = canvas.convert("RGB").resize((gw * scale, gh * scale), Image.NEAREST)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    up.save(out_path)
+    up.save(out_path, optimize=True)
     return {
         "path": str(out_path),
         "virtualGrid": [gw, gh],
@@ -703,7 +703,7 @@ def pack_2x4_card(
 
     up = canvas.convert("RGB").resize((gw * scale, gh * scale), Image.NEAREST)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    up.save(out_path)
+    up.save(out_path, optimize=True)
     return {
         "path": str(out_path),
         "virtualGrid": [gw, gh],
@@ -880,7 +880,7 @@ def build_archetype_actions(
                 skel.paste(fr, (f_i * cell, r_i * cell))
 
         skel_path = act_dir / f"{act_id}_skeleton.png"
-        skel.save(skel_path)
+        skel.save(skel_path, optimize=True)
         stats = measure_sheet_stats(skel, cell)
         audit["clipFrames"] += stats["clipFrames"]
 
@@ -892,7 +892,7 @@ def build_archetype_actions(
 
         if write_legacy_se_alias:
             legacy_se_path = card_dir / f"ref2_{act_id}.png"
-            Image.open(card_se_path).save(legacy_se_path)
+            Image.open(card_se_path).save(legacy_se_path, optimize=True)
 
         entry: dict[str, Any] = {
             "id": act_id,

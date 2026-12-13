@@ -26,6 +26,7 @@ pcc = "pixel_character_craft.cli:main"
 packages = [
     "pixel_character_craft",
     "pixel_character_craft.exporters",
+    "pixel_character_craft.importers",
 ]
 
 [tool.pytest.ini_options]

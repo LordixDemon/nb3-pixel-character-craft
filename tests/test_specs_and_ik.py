@@ -99,6 +99,9 @@ def test_zero_import_time_makedirs_side_effects(monkeypatch: pytest.MonkeyPatch)
         "pixel_character_craft.extract",
         "pixel_character_craft.idle_synth",
         "pixel_character_craft.assemble",
+        "pixel_character_craft.importers.glb_retarget",
+        "pixel_character_craft.importers.bvh_retarget",
+        "pixel_character_craft.importers.cc0_library",
     ):
         mod = importlib.import_module(mod_name)
         importlib.reload(mod)
@@ -187,8 +190,9 @@ def test_rebuilt_mannequin_catalog_and_zero_defect_audit() -> None:
 
     s64_act = json.loads((MAN_ROOT / "actions" / "ACTIONS_CATALOG.json").read_text(encoding="utf-8"))
     oak_act = json.loads((MAN_ROOT / "oakhaven_96" / "actions" / "ACTIONS_CATALOG.json").read_text(encoding="utf-8"))
-    assert s64_act["actionCount"] == 17
-    assert oak_act["actionCount"] == 17
+    assert s64_act["actionCount"] >= 17
+    assert oak_act["actionCount"] >= 17
+    assert s64_act["actionCount"] == oak_act["actionCount"]
     assert s64_act["nb3CardSize1x4"] == [2560, 1440]
     assert oak_act["nb3CardSize1x4"] == [2688, 1512]
 

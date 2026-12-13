@@ -5,7 +5,11 @@ Subcommands:
   - `build`     : Rebuild all 5 archetypes + 17 actions + unified v2 catalogs
   - `extract`   : Per-slot phase-locked RGB-medoid strip extractor (+ `--strict`)
   - `stabilize` : Ground-safe head+upper-spine stabilizer (+ optional `--lock-head`)
-  - `assemble`  : Multi-perspective sheet assembler + `--synth-idle` + `--emit-isoforge-json`
+  - `assemble`          : Multi-perspective sheet assembler + `--synth-idle` + `--emit-isoforge-json`
+  - `import-glb`        : Zero-Blender GLB/glTF skeletal retargeting to any PCC archetype
+  - `import-bvh`        : Pure-Python BVH motion retargeting to any PCC archetype
+  - `fetch-cc0-packs`   : Download KayKit & Quaternius CC0-1.0 source GLBs cleanly
+  - `build-cc0-library` : Build unified ~231-action CC0 library for oakhaven_96 & studio_64
 """
 
 from __future__ import annotations
@@ -17,6 +21,12 @@ import sys
 from .assemble import assemble_character
 from .catalog import build_library
 from .extract import extract_strip
+from .importers import (
+    build_cc0_library,
+    fetch_cc0_packs,
+    import_bvh_clip,
+    import_glb_clips,
+)
 from .specs import ALL_ARCHETYPES, ANIM_STATES, PERSPECTIVE_SPECS
 from .stabilize import stabilize_strip
 
@@ -98,6 +108,47 @@ def _add_assemble_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--neck-y", type=int, default=None)
     p.add_argument("--move-speed", type=float, default=3.4)
     p.add_argument("--hitbox-radius", type=float, default=0.35)
+
+
+def _add_import_glb_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("import-glb", help="Retarget GLB/glTF skeletal animation clip(s) into pixel-art mannequins.")
+    p.add_argument("--input", required=True, help="Input .glb or .gltf file")
+    p.add_argument("--clip", default="all", help="Animation clip name or 'all' (default: all)")
+    p.add_argument("--archetype", default="oakhaven_96", choices=ALL_ARCHETYPES)
+    p.add_argument("--frames", type=int, default=4, choices=[4, 8], help="Frames per clip (4 or 8)")
+    p.add_argument("--dirs", type=int, default=2, choices=[2, 4], help="Direction count (2=SE/SW, 4=SE/SW/NE/NW)")
+    p.add_argument("--output-dir", required=True, help="Output directory for skeleton sheets & NB3 cards")
+
+
+def _add_import_bvh_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("import-bvh", help="Retarget a .bvh motion capture file into a pixel-art mannequin.")
+    p.add_argument("--input", required=True, help="Input .bvh file")
+    p.add_argument("--archetype", default="oakhaven_96", choices=ALL_ARCHETYPES)
+    p.add_argument("--frames", type=int, default=4, choices=[4, 8], help="Frames per clip (4 or 8)")
+    p.add_argument("--dirs", type=int, default=2, choices=[2, 4], help="Direction count (2 or 4)")
+    p.add_argument("--action-id", default=None, help="Optional custom action ID (default: file stem)")
+    p.add_argument("--output-dir", required=True, help="Output directory for skeleton sheet & NB3 card(s)")
+
+
+def _add_fetch_cc0_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("fetch-cc0-packs", help="Download KayKit & Quaternius CC0-1.0 GLB animation packs.")
+    p.add_argument("--dest", default="/tmp/pcc_anim_sources", help="Destination directory for source GLBs")
+    p.add_argument("--force", action="store_true", help="Re-download even if files already exist")
+    p.add_argument("--quiet", action="store_true", help="Suppress download progress output")
+
+
+def _add_build_cc0_parser(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("build-cc0-library", help="Build unified 200+ CC0 action library & catalogs.")
+    p.add_argument("--sources-dir", default="/tmp/pcc_anim_sources", help="Directory containing kaykit/ & quaternius/ GLBs")
+    p.add_argument("--out-dir", default=None, help="Target mannequins directory (default: repo mannequins/)")
+    p.add_argument(
+        "--archetypes",
+        nargs="+",
+        choices=ALL_ARCHETYPES,
+        default=None,
+        help="Archetypes to build (default: oakhaven_96 studio_64)",
+    )
+    p.add_argument("--quiet", action="store_true", help="Suppress per-pack progress output")
 
 
 def run_build_cli(argv: list[str] | None = None) -> int:
@@ -264,6 +315,10 @@ def main(argv: list[str] | None = None) -> int:
     _add_extract_parser(sub)
     _add_stabilize_parser(sub)
     _add_assemble_parser(sub)
+    _add_import_glb_parser(sub)
+    _add_import_bvh_parser(sub)
+    _add_fetch_cc0_parser(sub)
+    _add_build_cc0_parser(sub)
 
     args = ap.parse_args(argv)
     if args.command == "build":
@@ -338,6 +393,41 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(json.dumps(rep, indent=2, ensure_ascii=False))
         return 2 if not rep["qc"]["pass"] else 0
+    if args.command == "import-glb":
+        reps = import_glb_clips(
+            glb_path=args.input,
+            archetype=args.archetype,
+            out_dir=args.output_dir,
+            clip=args.clip,
+            n_frames=args.frames,
+            dirs=args.dirs,
+        )
+        print(json.dumps({"imported": len(reps), "clips": reps}, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "import-bvh":
+        rep = import_bvh_clip(
+            bvh_path=args.input,
+            archetype=args.archetype,
+            out_dir=args.output_dir,
+            action_id=args.action_id,
+            n_frames=args.frames,
+            dirs=args.dirs,
+        )
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "fetch-cc0-packs":
+        rep = fetch_cc0_packs(dest_dir=args.dest, force=args.force, verbose=not args.quiet)
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "build-cc0-library":
+        rep = build_cc0_library(
+            sources_dir=args.sources_dir,
+            man_root=args.out_dir,
+            archetypes=args.archetypes,
+            verbose=not args.quiet,
+        )
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
     return 1
 
 
