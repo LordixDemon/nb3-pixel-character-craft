@@ -1,82 +1,186 @@
-# Game Engine Import Cheat Sheet (Godot 4 · Unity · Phaser 3 · RPG Maker)
+# Game Engine Import Cheat Sheet (IsoForge · Godot 4 · Unity · Phaser 3 · RPG Maker)
 
-Every sprite sheet assembled by `tools/assemble_sheet.py` uses **strict uniform square cells**, **nearest-neighbor crisp pixels**, and a **consistent `foot_y` ground baseline** so Y-sorting and furniture occlusion line up pixel-for-pixel.
+Every sprite sheet assembled by `pcc assemble` (`tools/assemble_sheet.py`) uses **strict uniform square cells**, **nearest-neighbor crisp pixels**, and a **consistent `foot_y` ground baseline** so Y-sorting, ground shadows, and furniture occlusion align pixel-for-pixel.
 
 ---
 
-## 1. Ground Pivot (`foot_y`) & Recommended Playback FPS
+## 1. Ground Pivot (`foot_y`), Normalized Anchors & Playback Timing
 
-| Archetype | Cell Size | `foot_y` (px from top) | Ground Pivot (`x, y`) | Bottom Margin (`cell - foot_y`) |
+| Archetype | Cell Size | `foot_y` (px from top) | Ground Pivot `(x, y)` | Bottom Margin (`cell - foot_y`) | Normalized Y (`foot_y / cell`) | Godot Offset Y (`-(foot_y - cell/2)`) | Unity Pivot Y (`(cell - foot_y) / cell`) |
+|---|---|---|---|---|---|---|---|
+| **`chibi_32`** | `32×32` | `27` | `(16, 27)` | `5px` | `0.8438` | `-11px` | `0.15625` |
+| **`cozy_48`** | `48×48` | `40` | `(24, 40)` | `8px` | `0.8333` | `-16px` | `0.16667` |
+| **`studio_64`** | `64×64` | `58` | `(32, 58)` | `6px` | `0.9063` | `-26px` | `0.09375` |
+| **`oakhaven_96`** | `96×96` | `87` | `(48, 87)` | `9px` | `0.9063` | `-39px` | `0.09375` |
+| **`heroic_128`** | `128×128` | `110` | `(64, 110)` | `18px` | `0.8594` | `-46px` | `0.140625` |
+
+### Recommended Animation Timing (Synced with `specs.py` `DEFAULT_STATE_DURATIONS`)
+
+| State / Cycle | Frame Count | Per-Frame Duration (sec) | Approx. FPS | Loop |
 |---|---|---|---|---|
-| **`chibi_32`** | `32×32` | `27` | `(16, 27)` | `5px` |
-| **`cozy_48`** | `48×48` | `40` | `(24, 40)` | `8px` |
-| **`studio_64`** | `64×64` | `58` | `(32, 58)` | `6px` |
-| **`heroic_128`** | `128×128` | `110` | `(64, 110)` | `18px` |
+| **`walk`** | `8` | `[0.105] × 8` | **`9.5 FPS`** (`8–10 FPS`) | Yes |
+| **`run`** | `8` | `[0.075] × 8` | **`13.3 FPS`** (`11–14 FPS`) | Yes |
+| **`idle`** *(Zero-Cost Synth)* | `4` | `[0.34, 0.28, 0.28, 0.16]` *(blink on F4)* | Variable (`~4 FPS`) | Yes |
+| **`idle`** *(Mannequin 8f)* | `8` | `[0.16] × 8` | **`5–7 FPS`** | Yes |
+| **`sit`** (`uni_sleep_bed`, `rpg_sit_chair`, etc.) | `4` | `[0.36, 0.32, 0.36, 0.32]` | **`3 FPS`** | Yes |
+| **`craft`** (`rpg_forge_hammer`, `rpg_write_alchemy`) | `4` | `[0.16, 0.18, 0.12, 0.18]` | **`6 FPS`** | Yes |
+| **`interact` / `trade` / `custom`** | `4` | `0.18–0.22s` | **`4.5–5.5 FPS`** | Yes |
 
-### Recommended Animation FPS
-
-| Cycle | Frame Count | Recommended FPS | Loop |
-|---|---|---|---|
-| **Walk** | `8` | **`8–10 FPS`** (`9 FPS` sweet spot) | Yes |
-| **Run** | `8` | **`11–13 FPS`** (`12 FPS` sweet spot) | Yes |
-| **Idle** | `8` | **`5–7 FPS`** | Yes |
-| **Universal Everyday Actions** | `4` | **`4–6 FPS`** | Yes |
-
-### Row Index Order (Matches `.meta.json`)
+### Row Index Order (All 5 Perspectives — Matches `.meta.json` & IsoForge `dirToRow`)
 - **`topdown4`** (`4 rows × 8 cols`): Row `0 = S (Down)`, `1 = E (Right)`, `2 = N (Up)`, `3 = W (Left)`
-- **`iso8`** (`8 rows × 8 cols`): Row `0 = S`, `1 = SE`, `2 = E`, `3 = NE`, `4 = N`, `5 = NW`, `6 = W`, `7 = SW`
+- **`iso8`** (`8 rows × 8 cols`, 5 canonical + 3 mirrored): Row `0 = S`, `1 = SE`, `2 = E`, `3 = NE`, `4 = N`, `5 = NW`, `6 = W`, `7 = SW`
+- **`iso8_full`** (`8 rows × 8 cols`, all 8 bespoke non-mirrored): Row `0 = S`, `1 = SE`, `2 = E`, `3 = NE`, `4 = N`, `5 = NW`, `6 = W`, `7 = SW`
 - **`action2`** (`2 rows × 4 cols`): Row `0 = SE`, `1 = SW`
 - **`action4`** (`4 rows × 4 cols`): Row `0 = SE`, `1 = SW`, `2 = NE`, `3 = NW`
 
 ---
 
-## 2. Godot 4 (10-Second Setup)
+## 2. Native IsoForge (`isoforge_schema`) `CharacterDef` & `customClips` Export
 
-1. Project Settings → Rendering → Textures → Default Texture Filter: **`Nearest`** (disables blurry bilinear filtering).
-2. Add a `Sprite2D` under your `CharacterBody2D` (with `Y Sort Enabled = true` on the parent tilemap/world):
-   - **Texture**: drop `<char>_walk.png`
-   - **Animation → Hframes**: `8` (`4` for universal actions)
-   - **Animation → Vframes**: `4` (`topdown4`) or `8` (`iso8`)
-   - **Offset → Centered**: `ON`, **Offset Y**: `-(foot_y - cell/2)` — e.g. for `studio_64`: `-(58 - 32) = -26px` so the node's `(0, 0)` origin sits directly between the character's feet!
+`pcc assemble --emit-isoforge-json` exports a schema-native `CharacterDef` JSON directly consumable by IsoForge without manual editing:
 
----
+```bash
+# 1. Assemble walk + zero-cost 4-frame idle + synchronized glow + CharacterDef JSON
+pcc assemble \
+  --perspective iso8 \
+  --archetype oakhaven_96 \
+  --input-dir pixel_chars/garrick/strips \
+  --prefix garrick \
+  --state walk \
+  --stabilize \
+  --synth-idle \
+  --emit-isoforge-json \
+  --char-id garrick \
+  --char-name "Garrick the Blacksmith" \
+  --role blacksmith \
+  --sheet-asset sprites/characters/garrick_walk.png \
+  --idle-sheet-asset sprites/characters/garrick_idle.png \
+  --output out/garrick_walk.png
 
-## 3. Unity (2D URP / Built-In)
+# 2. Merge a custom action into CharacterDef.customClips (preserves all existing fields & clips!)
+pcc assemble \
+  --perspective action2 \
+  --archetype oakhaven_96 \
+  --input-dir pixel_chars/garrick/strips_forge \
+  --prefix rpg_forge_hammer \
+  --state craft \
+  --custom-clip-id rpg_forge_hammer \
+  --sheet-asset sprites/characters/garrick_forge_hammer.png \
+  --merge-character-json out/garrick_walk.character.json \
+  --output out/garrick_forge_hammer.png
+```
 
-1. Select `<char>_walk.png` in Project Inspector:
-   - **Texture Type**: `Sprite (2D and UI)`
-   - **Sprite Mode**: `Multiple`
-   - **Pixels Per Unit**: `32` (or `16`/`64` matching your tilemap)
-   - **Filter Mode**: **`Point (no filter)`**
-   - **Compression**: **`None`** (prevents pixel color banding!)
-2. Open **Sprite Editor → Slice → Grid By Cell Size** (`32×32` / `48×48` / `64×64` / `128×128`), set **Pivot = Custom** with normalized Y = `(cell - foot_y) / cell` (e.g. `studio_64`: `X = 0.5, Y = 6/64 = 0.09375`), click **Slice → Apply**.
+### What `exporters/isoforge.py` Emits Automatically
+- **Exact camelCase `FacingDir` `dirToRow`** across all 8 enum keys (`south`, `southEast`, `east`, `northEast`, `north`, `northWest`, `west`, `southWest`), including mirror-symmetric `topdown4` fallback (`southEast/east -> 1`, `northEast/north/northWest -> 2`, `west/southWest -> 3`) and `action2`/`action4` mappings, with `dirFlipH` all `false` (sheets are pre-baked cleanly).
+- **Normalized `footPivot`** (`{ "x": 0.5, "y": median(y1) / cell }`) matching `IsoPoint2D`.
+- **Automatic Heel-Strike `frameEvents`**: Detects left & right contact frames (`{ "0": "step_left", "4": "step_right" }`) using proportionally scaled `foot_band` (`max(3, round(h * 0.08))`) and a flat-span noise guard so footstep SFX lock onto actual heel strikes.
+- **Companion Emissive Glow Sheets**: When strips were extracted with `--emit-glow`, `pcc assemble` automatically builds `<stem>_glow.png` (and `<idle_stem>_glow.png` when `--synth-idle` is enabled) with 100% identical per-frame `dx` shifts and mirroring for additive/bloom shader passes.
+- **Safe Non-Destructive JSON Merge**: `--merge-character-json` preserves `paperDollLayers`, `defaultDialogueId`, `shopId`, `footPivot`, `hitboxRadius`, `moveSpeedCellsPerSec`, and existing `clips`/`customClips` (safely handling `"clips": null` or `"customClips": null`) and writes back cleanly when `--isoforge-json` is omitted.
 
----
-
-## 4. Phaser 3 / HTML5 Canvas
-
-```js
-// Preload (set pixelArt: true in Phaser.Game config!)
-this.load.spritesheet('hero_walk', 'out/hero_walk_4dir.png', {
-  frameWidth: 64,
-  frameHeight: 64,
-});
-
-// Create animations (topdown4 row order: 0=S, 1=E, 2=N, 3=W)
-['S', 'E', 'N', 'W'].forEach((dir, row) => {
-  this.anims.create({
-    key: `hero_walk_${dir}`,
-    frames: this.anims.generateFrameNumbers('hero_walk', { start: row * 8, end: row * 8 + 7 }),
-    frameRate: 9,
-    repeat: -1,
-  });
-});
-
-// Set foot anchor (studio_64: foot_y = 58 -> 58 / 64 = 0.90625)
-hero.setOrigin(0.5, 58 / 64);
+```json
+{
+  "id": "garrick",
+  "name": "Garrick the Blacksmith",
+  "role": "blacksmith",
+  "isPaperDoll": false,
+  "clips": {
+    "walk": {
+      "state": "walk",
+      "sheetAsset": "sprites/characters/garrick_walk.png",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "frameCount": 8,
+      "frameDurationsSec": [0.105, 0.105, 0.105, 0.105, 0.105, 0.105, 0.105, 0.105],
+      "loop": true,
+      "dirToRow": {
+        "south": 0, "southEast": 1, "east": 2, "northEast": 3,
+        "north": 4, "northWest": 5, "west": 6, "southWest": 7
+      },
+      "dirFlipH": {
+        "south": false, "southEast": false, "east": false, "northEast": false,
+        "north": false, "northWest": false, "west": false, "southWest": false
+      },
+      "frameEvents": { "0": "step_left", "4": "step_right" }
+    },
+    "idle": {
+      "state": "idle",
+      "sheetAsset": "sprites/characters/garrick_idle.png",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "frameCount": 4,
+      "frameDurationsSec": [0.34, 0.28, 0.28, 0.16],
+      "loop": true,
+      "dirToRow": { "...": "..." },
+      "dirFlipH": { "...": false }
+    }
+  },
+  "customClips": {
+    "rpg_forge_hammer": {
+      "state": "craft",
+      "sheetAsset": "sprites/characters/garrick_forge_hammer.png",
+      "frameWidth": 96,
+      "frameHeight": 96,
+      "frameCount": 4,
+      "frameDurationsSec": [0.16, 0.18, 0.12, 0.18],
+      "loop": true
+    }
+  },
+  "footPivot": { "x": 0.5, "y": 0.9063 },
+  "hitboxRadius": 0.35,
+  "moveSpeedCellsPerSec": 3.4
+}
 ```
 
 ---
 
-## 5. RPG Maker MZ / MV Notes
-- RPG Maker's native `$char.png` uses `3 columns × 4 rows` (`Down, Left, Right, Up`). To adapt a `topdown4` sheet (`8 cols × 4 rows`), either install a standard 8-frame movement plugin (e.g., VisuStella / Galv Character Frames) or pick frames `[F1, F3, F5]` with row order `[0, 3, 1, 2]`.
+## 3. Godot 4 (10-Second Setup)
+
+1. Project Settings → Rendering → Textures → Default Texture Filter: **`Nearest`** (disables blurry bilinear filtering).
+2. Add a `Sprite2D` under your `CharacterBody2D` (with `Y Sort Enabled = true` on the parent tilemap/world):
+   - **Texture**: drop `<char>_walk.png` (and optional `<char>_walk_glow.png` on a child `Sprite2D` with `CanvasItemMaterial` Additive blend!)
+   - **Animation → Hframes**: `8` (`4` for synthesized idle or action clips)
+   - **Animation → Vframes**: `4` (`topdown4` / `action4`), `8` (`iso8` / `iso8_full`), or `2` (`action2`)
+   - **Offset → Centered**: `ON`, **Offset Y**: `-(foot_y - cell / 2)` — e.g., `studio_64`: **`-26px`**, `oakhaven_96`: **`-39px`** so the node's `(0, 0)` origin sits directly between the character's feet!
+
+---
+
+## 4. Unity (2D URP / Built-In)
+
+1. Select `<char>_walk.png` in Project Inspector:
+   - **Texture Type**: `Sprite (2D and UI)`
+   - **Sprite Mode**: `Multiple`
+   - **Pixels Per Unit**: `32` (or `64` / `96` matching your tilemap)
+   - **Filter Mode**: **`Point (no filter)`**
+   - **Compression**: **`None`** (prevents pixel color banding!)
+2. Open **Sprite Editor → Slice → Grid By Cell Size** (`32×32`, `48×48`, `64×64`, `96×96`, or `128×128`), set **Pivot = Custom** with `X = 0.5` and `Y = (cell - foot_y) / cell` (e.g., `studio_64` & `oakhaven_96`: **`Y = 0.09375`**), click **Slice → Apply**.
+
+---
+
+## 5. Phaser 3 / HTML5 Canvas
+
+```js
+// Preload (set pixelArt: true in Phaser.Game config!)
+this.load.spritesheet('hero_walk', 'out/hero_walk.png', {
+  frameWidth: 96,   // or 32 / 48 / 64 / 128
+  frameHeight: 96,
+});
+
+// Create animations (iso8 / iso8_full row order: S, SE, E, NE, N, NW, W, SW)
+['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'].forEach((dir, row) => {
+  this.anims.create({
+    key: `hero_walk_${dir}`,
+    frames: this.anims.generateFrameNumbers('hero_walk', { start: row * 8, end: row * 8 + 7 }),
+    frameRate: 9.5,
+    repeat: -1,
+  });
+});
+
+// Set foot anchor (oakhaven_96: foot_y = 87 -> 87 / 96 = 0.90625)
+hero.setOrigin(0.5, 87 / 96);
+```
+
+---
+
+## 6. RPG Maker MZ / MV Notes
+
+- RPG Maker's native `$char.png` uses `3 columns × 4 rows` (`Down, Left, Right, Up`). To adapt a `topdown4` sheet (`8 cols × 4 rows`), either install a standard 8-frame character-movement plugin or sample frames `[F1, F3, F5]` with row order `[0, 3, 1, 2]`.

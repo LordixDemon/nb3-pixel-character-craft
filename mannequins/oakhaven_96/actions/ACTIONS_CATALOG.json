@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 2,
+  "license": "CC0-1.0 Clean-Room Original",
+  "baseArchetype": "oakhaven_96",
+  "cell": 96,
+  "frames": 4,
+  "nb3Grid": [
+    224,
+    126
+  ],
+  "nb3CardSize1x4": [
+    2688,
+    1512
+  ],
+  "nb3Scale1x4": 12,
+  "actionCount": 17,
+  "actions": [
+    {
+      "id": "uni_sleep_bed",
+      "label": "🛏️ 卧床睡觉呼吸",
+      "enLabel": "Sleep in Bed (Breathing)",
+      "cat": "sit",
+      "heightMode": "lie",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 36,
+        "maxH": 36,
+        "minW": 44,
+        "maxW": 44,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_sleep_bed_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_sleep_bed_SE.png"
+    },
+    {
+      "id": "uni_nap_desk",
+      "label": "💤 趴桌打盹小憩",
+      "enLabel": "Nap on Desk",
+      "cat": "sit",
+      "heightMode": "sit",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 59,
+        "maxH": 63,
+        "minW": 36,
+        "maxW": 37,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_nap_desk_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_nap_desk_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_nap_desk_NE.png"
+    },
+    {
+      "id": "uni_chat",
+      "label": "💬 面对面自然聊天",
+      "enLabel": "Casual Conversation",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 80,
+        "maxH": 81,
+        "minW": 29,
+        "maxW": 37,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_chat_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_chat_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_chat_NE.png"
+    },
+    {
+      "id": "uni_argue",
+      "label": "💢 争执吵架理论",
+      "enLabel": "Heated Argument",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 79,
+        "maxH": 82,
+        "minW": 29,
+        "maxW": 41,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_argue_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_argue_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_argue_NE.png"
+    },
+    {
+      "id": "uni_happy",
+      "label": "🎉 开心欢呼雀跃",
+      "enLabel": "Happy Cheer / Jump",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 76,
+        "maxH": 80,
+        "minW": 33,
+        "maxW": 37,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_happy_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_happy_SE.png"
+    },
+    {
+      "id": "uni_toast_tea",
+      "label": "🍵 坐桌碰茶敬茶",
+      "enLabel": "Seated Tea Toast",
+      "cat": "sit",
+      "heightMode": "sit",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "handheld",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 61,
+        "maxH": 76,
+        "minW": 33,
+        "maxW": 38,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_toast_tea_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_toast_tea_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_toast_tea_NE.png"
+    },
+    {
+      "id": "uni_eat_bowl",
+      "label": "🍚 坐桌端碗吃饭",
+      "enLabel": "Seated Eating Bowl",
+      "cat": "sit",
+      "heightMode": "sit",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "handheld",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 64,
+        "maxH": 73,
+        "minW": 32,
+        "maxW": 33,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_eat_bowl_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_eat_bowl_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_eat_bowl_NE.png"
+    },
+    {
+      "id": "uni_snack",
+      "label": "🍡 站立边逛边吃",
+      "enLabel": "Standing Snack",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "handheld",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 79,
+        "maxH": 81,
+        "minW": 26,
+        "maxW": 28,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_snack_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_snack_SE.png"
+    },
+    {
+      "id": "uni_surprised",
+      "label": "❗ 吃惊吓一跳",
+      "enLabel": "Surprised Startle",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 78,
+        "maxH": 80,
+        "minW": 31,
+        "maxW": 38,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_surprised_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_surprised_SE.png"
+    },
+    {
+      "id": "uni_sad_sigh",
+      "label": "😔 委屈叹气沮丧",
+      "enLabel": "Sad Sigh",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 71,
+        "maxH": 80,
+        "minW": 29,
+        "maxW": 34,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_sad_sigh_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_sad_sigh_SE.png"
+    },
+    {
+      "id": "uni_bow_greet",
+      "label": "🙏 江湖抱拳作揖",
+      "enLabel": "Respectful Bow / Salute",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 69,
+        "maxH": 80,
+        "minW": 30,
+        "maxW": 34,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_bow_greet_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_bow_greet_SE.png"
+    },
+    {
+      "id": "uni_wave_beckon",
+      "label": "👋 挥手招呼招客",
+      "enLabel": "Wave & Beckon",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 80,
+        "maxH": 81,
+        "minW": 27,
+        "maxW": 32,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_wave_beckon_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_wave_beckon_SE.png"
+    },
+    {
+      "id": "uni_stretch_yawn",
+      "label": "🥱 伸懒腰打哈欠",
+      "enLabel": "Stretch & Yawn",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 79,
+        "maxH": 82,
+        "minW": 32,
+        "maxW": 38,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_stretch_yawn_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_stretch_yawn_SE.png"
+    },
+    {
+      "id": "uni_clap_cheer",
+      "label": "👏 鼓掌喝彩围观",
+      "enLabel": "Clap & Applaud",
+      "cat": "idle",
+      "heightMode": "stand",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 80,
+        "maxH": 81,
+        "minW": 29,
+        "maxW": 35,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/uni_clap_cheer_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_clap_cheer_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_clap_cheer_NE.png"
+    },
+    {
+      "id": "rpg_sit_chair",
+      "label": "🪑 坐椅休息呼吸",
+      "enLabel": "Seated in Chair (Breathing)",
+      "cat": "sit",
+      "heightMode": "sit",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "none",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 63,
+        "maxH": 75,
+        "minW": 34,
+        "maxW": 34,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/rpg_sit_chair_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_rpg_sit_chair_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_rpg_sit_chair_NE.png"
+    },
+    {
+      "id": "rpg_forge_hammer",
+      "label": "🔨 铁匠挥锤锻造",
+      "enLabel": "Blacksmith Forge Hammer Strike",
+      "cat": "craft",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "handheld",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 74,
+        "maxH": 81,
+        "minW": 31,
+        "maxW": 40,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/rpg_forge_hammer_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_rpg_forge_hammer_SE.png"
+    },
+    {
+      "id": "rpg_write_alchemy",
+      "label": "🧪 学者执笔炼金",
+      "enLabel": "Scholar Writing & Inspecting Vial",
+      "cat": "craft",
+      "heightMode": "sit",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "handheld",
+      "cell": 96,
+      "frames": 4,
+      "stats": {
+        "minH": 64,
+        "maxH": 75,
+        "minW": 32,
+        "maxW": 38,
+        "clipFrames": 0
+      },
+      "skeleton": "oakhaven_96/actions/rpg_write_alchemy_skeleton.png",
+      "ref2CardSE": "oakhaven_96/actions/cards/ref2_rpg_write_alchemy_SE.png",
+      "ref2CardNE": "oakhaven_96/actions/cards/ref2_rpg_write_alchemy_NE.png"
+    }
+  ]
+}

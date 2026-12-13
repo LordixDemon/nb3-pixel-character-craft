@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixel-character-craft"
+version = "2.0.0"
+description = "Clean-room 2-Bone IK pixel-art mannequin library, phase-locked RGB-medoid sprite extractor, ground-safe stabilizer, procedural idle synthesizer, and game-engine spritesheet assembler."
+readme = "README.md"
+license = { text = "MIT / CC0-1.0 (mannequins)" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+pcc = "pixel_character_craft.cli:main"
+
+[tool.setuptools]
+packages = [
+    "pixel_character_craft",
+    "pixel_character_craft.exporters",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

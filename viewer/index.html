@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clean-Room NB3 Pixel Mannequin Library Viewer (CC0) — Iso 8-Dir &amp; Top-Down 4-Dir</title>
+  <title>Pixel Character Craft v2.0 — Clean-Room CC0 Mannequin &amp; Action Viewer</title>
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -15,6 +15,7 @@
       --gold-soft: #ffe3af;
       --mint: #6fd39e;
       --sky: #74b9e6;
+      --rose: #e88996;
       --text: #f3e7d3;
       --muted: #b3a28c;
     }
@@ -34,16 +35,25 @@
     button {
       background: #352e29; color: #efe2cc; border: 1px solid rgba(255,255,255,0.13);
       border-radius: 7px; padding: 6px 11px; font-size: 12px; cursor: pointer; font-weight: 600;
-      transition: background 0.12s, border-color 0.12s;
+      transition: background 0.12s, border-color 0.12s, opacity 0.12s;
     }
-    button:hover { background: #463c35; }
+    button:hover:not(:disabled) { background: #463c35; }
+    button:disabled { opacity: 0.38; cursor: not-allowed; }
     button.active { background: #d69c46; color: #19120a; border-color: #f6cd81; }
     button.tab-btn { padding: 7px 13px; font-size: 12.5px; }
     button.tab-btn.active { background: #eab863; color: #19120a; }
     button.persp-btn.active { background: #4aa374; color: #0c1c13; border-color: #82e0ad; }
     main {
       flex: 1; padding: 14px 20px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px;
-      max-width: 1320px; width: 100%; margin: 0 auto;
+      max-width: 1360px; width: 100%; margin: 0 auto;
+    }
+    .alert-banner {
+      width: 100%; background: rgba(215, 92, 82, 0.14); border: 1px solid rgba(232, 137, 150, 0.45);
+      border-radius: 10px; padding: 9px 14px; font-size: 12px; color: #ffd4d8;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .alert-banner.warn {
+      background: rgba(240, 192, 109, 0.12); border-color: rgba(240, 192, 109, 0.42); color: #ffe7bf;
     }
     .toolbar-row {
       width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
@@ -52,14 +62,15 @@
     .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .group-label { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-right: 2px; }
 
-    /* 4 Archetype Selector Cards */
+    /* 5 Archetype Selector Cards */
     .arch-grid {
-      width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
     }
-    @media (max-width: 960px) { .arch-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 1140px) { .arch-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 720px) { .arch-grid { grid-template-columns: repeat(2, 1fr); } }
     .arch-card {
       background: var(--panel); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 11px;
-      padding: 10px 11px; display: flex; gap: 10px; align-items: center; cursor: pointer;
+      padding: 9px 10px; display: flex; gap: 9px; align-items: center; cursor: pointer;
       transition: border-color 0.14s, transform 0.12s, background 0.14s;
     }
     .arch-card:hover { border-color: rgba(240, 192, 109, 0.55); background: #29231f; }
@@ -68,13 +79,13 @@
       box-shadow: 0 0 0 2px rgba(240, 192, 109, 0.2);
     }
     .arch-thumb {
-      width: 68px; height: 68px; border-radius: 8px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
+      width: 76px; height: 96px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
       border: 1px solid rgba(255,255,255,0.12);
     }
     .arch-meta { min-width: 0; flex: 1; }
-    .arch-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .arch-name { font-size: 13px; font-weight: 800; color: var(--gold-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .arch-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .arch-name { font-size: 12.5px; font-weight: 800; color: var(--gold-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pill {
       font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 99px;
       background: rgba(111, 211, 158, 0.16); color: var(--mint); border: 1px solid rgba(111,211,158,0.35);
@@ -82,6 +93,7 @@
     }
     .pill.sky { background: rgba(116, 185, 230, 0.16); color: var(--sky); border-color: rgba(116,185,230,0.35); }
     .pill.gold { background: rgba(240, 192, 109, 0.18); color: var(--gold); border-color: rgba(240,192,109,0.4); }
+    .pill.rose { background: rgba(232, 137, 150, 0.18); color: var(--rose); border-color: rgba(232,137,150,0.4); }
     .arch-stats { font-size: 11px; color: #d8ccb8; margin-top: 3px; }
     .arch-games { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
 
@@ -89,7 +101,7 @@
     .bg-paper .cell, .bg-paper .fcell, .bg-paper .arch-thumb, .bg-paper .cmp-stage, .bg-paper .act-canvas-box { background: #dfd6c7; }
     .bg-dark .cell, .bg-dark .fcell, .bg-dark .arch-thumb, .bg-dark .cmp-stage, .bg-dark .act-canvas-box { background: #2c2724; }
     .bg-magenta .cell, .bg-magenta .fcell, .bg-magenta .arch-thumb, .bg-magenta .cmp-stage, .bg-magenta .act-canvas-box { background: #ff00ff; }
-    canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    canvas { flex-shrink: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
 
     /* Stage Row */
     .stage-row {
@@ -115,10 +127,10 @@
       z-index: 2;
     }
     .side-panel {
-      width: 340px; flex-shrink: 0; background: var(--panel); border: 1px solid var(--border);
+      width: 360px; flex-shrink: 0; background: var(--panel); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-    .side-panel h3 { margin: 0; font-size: 13.5px; color: var(--gold-soft); display: flex; justify-content: space-between; align-items: center; }
+    .side-panel h3 { margin: 0; font-size: 13.5px; color: var(--gold-soft); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
     .guide-box {
       background: #1b1715; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
       padding: 9px 10px; font-size: 11.5px; color: #ddd0bc; line-height: 1.5;
@@ -136,20 +148,24 @@
     }
     .strip-hdr { display: flex; justify-content: space-between; font-size: 12px; color: #cbbba2; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
     .strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
+    @media (max-width: 1120px) { .strip { grid-template-columns: repeat(4, 1fr); } }
     .fcell {
       position: relative; height: 136px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;
     }
     .fcell.cur { border: 2px solid #5ec284; }
 
-    /* View 2: 4-Archetype Live Side-by-Side Comparison Wall */
+    /* Comparison Walls */
     .cmp-grid {
       width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
     }
+    .cmp-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    @media (max-width: 1180px) { .cmp-grid.cols-5 { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 980px) { .cmp-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .cmp-grid.cols-5 { grid-template-columns: repeat(2, 1fr); } }
     .cmp-card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
     }
     .cmp-stage {
       height: 268px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
@@ -160,13 +176,16 @@
     .cmp-desc { font-size: 11.5px; color: #d6c9b6; line-height: 1.45; }
     .cmp-games { font-size: 11px; color: var(--mint); font-weight: 600; }
 
-    /* View 3: 14 Universal Action Mannequins */
+    /* View 3: 17 Action Mannequins (studio_64 & oakhaven_96) */
     .act-layout {
-      width: 100%; display: grid; grid-template-columns: 1fr 330px; gap: 14px; align-items: start;
+      width: 100%; display: grid; grid-template-columns: 1fr 350px; gap: 14px; align-items: start;
     }
     @media (max-width: 980px) { .act-layout { grid-template-columns: 1fr; } }
     .act-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px;
+    }
+    .act-grid.arch-96 {
+      grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
     }
     .act-card {
       background: var(--panel); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 10px;
@@ -175,13 +194,14 @@
     .act-card:hover { border-color: rgba(240,192,109,0.5); }
     .act-card.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240,192,109,0.2); }
     .act-canvas-box {
-      height: 124px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-      position: relative;
+      height: 140px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
     }
+    .act-grid.arch-96 .act-canvas-box { height: 204px; }
     .act-title { font-size: 12.5px; font-weight: 700; color: var(--gold-soft); }
     .act-sub { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
 
-    /* View Matrix: 3 Art Styles x 4 Detail Tiers (12 live animated cells!) */
+    /* View Matrix */
     .mtx-wrap { width: 100%; display: flex; flex-direction: column; gap: 10px; }
     .mtx-hdr-row, .mtx-row {
       display: grid; grid-template-columns: 205px repeat(4, 1fr); gap: 9px; align-items: stretch;
@@ -235,10 +255,10 @@
       display: block; margin: 0 auto; image-rendering: pixelated;
     }
     .dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; justify-content: center; }
-    .dpad button { height: 38px; padding: 0; font-size: 14px; }
+    .dpad button { height: 38px; padding: 0; font-size: 14px; touch-action: none; }
 
-    /* View Starters: Style Starter Pack Gallery */
-    .st-layout { width: 100%; display: grid; grid-template-columns: 1fr 370px; gap: 14px; align-items: start; }
+    /* View Starters */
+    .st-layout { width: 100%; display: grid; grid-template-columns: 1fr 380px; gap: 14px; align-items: start; }
     @media (max-width: 1120px) { .st-layout { grid-template-columns: 1fr; } }
     .st-arch-group { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .st-arch-group.featured { border-color: var(--gold); }
@@ -252,26 +272,30 @@
     .st-card:hover { border-color: rgba(240,192,109,0.55); }
     .st-card.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240,192,109,0.25); }
     .st-stage {
-      height: 204px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      height: 224px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
       position: relative; overflow: hidden;
     }
+    .st-stage img { flex-shrink: 0; image-rendering: pixelated; }
     .bg-paper .st-stage { background: #dfd6c7; }
     .bg-dark .st-stage { background: #2c2724; }
     .bg-magenta .st-stage { background: #ff00ff; }
     .st-prompt-box {
-      width: 100%; min-height: 112px; background: #141110; color: #e8dcc8; border: 1px solid var(--border);
+      width: 100%; min-height: 124px; background: #141110; color: #e8dcc8; border: 1px solid var(--border);
       border-radius: 8px; padding: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 11px;
       line-height: 1.45; resize: vertical;
     }
-
+    .empty-state {
+      width: 100%; background: var(--panel); border: 1px dashed var(--border); border-radius: 10px;
+      padding: 20px; text-align: center; font-size: 12.5px; color: var(--muted);
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body class="bg-paper">
   <header>
     <div class="brand">
-      <div class="title">🦴 100% 原创 CC0 像素角色白模库检视台（专为 Nano Banana 3 Skill 打造）</div>
-      <div class="sub">双视角（等距 8 向 + 俯视 4 向）× 4 大经典游戏体型（32 / 48 / 64 / 128px）× 14 套通用日常动作 · 零第三方版权 · 1,152 帧零裁切</div>
+      <div class="title">🦴 Pixel Character Craft v2.0 — 100% 原创 CC0 像素角色白模与动作检视台</div>
+      <div class="sub">双视角（等距 8 向 + 俯视 4 向）× 5 大游戏体型（32 / 48 / 64 / 96 / 128px）× 17 套动作（14 通用 + 3 RPG）· 1,840 帧零裁切 · 纯整数无损渲染</div>
     </div>
     <div class="tab-bar">
       <button class="tab-btn active" data-view="starters">⭐ 精品风格母版库(12格)</button>
@@ -279,13 +303,19 @@
       <button class="tab-btn" data-view="matrix">💎 3画风×4精致度全景(12格)</button>
       <button class="tab-btn" data-view="styles">🎨 3大画风横评(64×64)</button>
       <button class="tab-btn" data-view="samples">✨ 4体型实测(现代男主)</button>
-      <button class="tab-btn" data-view="compare">📊 4体型白模对比</button>
+      <button class="tab-btn" data-view="compare">📊 5体型白模对比</button>
       <button class="tab-btn" data-view="inspector">🧭 单体型精检</button>
-      <button class="tab-btn" data-view="actions">🎭 14套通用动作</button>
+      <button class="tab-btn" data-view="actions">🎭 17套通用与RPG动作</button>
     </div>
   </header>
 
   <main>
+    <!-- Fetch resilience / status banner -->
+    <div id="status-banner" class="alert-banner warn hidden">
+      <span id="status-banner-text"></span>
+      <button id="btn-dismiss-banner" style="padding:3px 9px;font-size:11px;">关闭提示</button>
+    </div>
+
     <!-- Global Playback & Perspective Bar -->
     <div class="toolbar-row">
       <div class="group" id="persp-group">
@@ -307,36 +337,39 @@
       </div>
     </div>
 
-    <!-- VIEW STARTERS: 4 Body Archetypes x 3 Studio-Grade Style Starters (Pick -> NB3 Restyle -> Apply Mannequin) -->
+    <!-- VIEW STARTERS: 4 Legacy Starter Archetypes x 3 Styles + oakhaven_96 v2.0 Quick-Start -->
     <section id="view-starters" style="width:100%;display:flex;flex-direction:column;gap:12px;">
       <div class="toolbar-row" style="background:#26201c;">
         <div class="group" style="flex-wrap:wrap;">
-          <span class="pill gold">极简 2 步生产流</span>
-          <span style="font-size:12px;color:#eadcc4;"><b>① 选下方对应像素档位的精品母版</b> → 丢进 Nano Banana 3 一句话改成你的角色 → <b>② 套进对应 CC0 8向/4向白模</b>自动出整套精灵表！</span>
+          <span class="pill gold">v2.0 极简 2 步生产流</span>
+          <span style="font-size:12px;color:#eadcc4;"><b>① 选下方精品母版</b> → Nano Banana 3 一句话换装生成 <code>ref1</code> → <b>② 套进单张 4:3 <code>2×4</code> 白模卡</b>（1 次生图直出全 8 帧！）+ <code>--synth-idle</code> 零成本合成呼吸眨眼待机。</span>
         </div>
       </div>
       <div style="background:linear-gradient(135deg,#1d222e,#252024);border:1.5px solid rgba(0,224,255,0.45);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
         <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="pill sky">⚡ 实战验证 · 仅 3 次 NB3 生图</span>
-            <b style="font-size:13.5px;color:#8eeaff;">温暖校园少女 ➜ 硬核赛博霓虹黑客少女 ➜ 8 帧流畅行走</b>
+            <span class="pill sky">⚡ 实战验证 · 单次 2×4 全8帧</span>
+            <b style="font-size:13.5px;color:#8eeaff;">温暖都市少女 ➜ 硬核赛博霓虹黑客少女 ➜ 8 帧流畅行走</b>
           </div>
           <div style="font-size:11.5px;color:#cfc4b2;line-height:1.5;">
-            直接拿下方 <code>studio_64</code> 东京少女母版卡套用 Template A1 一句话换装（电光青+琥珀橙避开品红抠图，漏色 <b>0.10%</b>），再套 CC0 V4 2-Bone IK 白模印出完整 8 帧等距行走循环（<code>h0</code> 漏色 <b>0.04%</b>）。
+            拿下方 <code>studio_64</code> 都市少女母版卡套用 Template A1 一句话换装（漏色 <b>0.10%</b>），再配合 v2.0 Soft-Spine 2-Bone IK 白模 + Vector RGB Medoid 提取出零漂移 8 帧等距行走循环（漏色 <b>0.04%</b>）。
           </div>
         </div>
-        <img src="../samples/gifs/demo_restyle_cyberpunk_walk.gif?v20261212v11" alt="Cyberpunk Restyle Live Walk GIF" style="height:176px;border-radius:9px;border:1px solid rgba(0,224,255,0.4);image-rendering:pixelated;" />
+        <img src="../samples/gifs/demo_restyle_cyberpunk_walk.gif?v20261213v20" alt="Cyberpunk Restyle Live Walk GIF" style="height:176px;border-radius:9px;border:1px solid rgba(0,224,255,0.4);image-rendering:pixelated;" />
       </div>
       <div class="st-layout">
         <div id="starters-list"></div>
-        <div class="side-panel" style="width:370px;position:sticky;top:12px;">
+        <div class="side-panel" style="width:380px;position:sticky;top:12px;">
           <h3><span id="st-sel-name">选中母版</span><span class="pill gold" id="st-sel-pill">64×64</span></h3>
           <div style="font-size:11.5px;color:var(--muted);" id="st-sel-meta"></div>
           <div style="font-size:11.5px;color:var(--gold-soft);font-weight:700;">NB3 直接拖入参考卡（#FF00FF 512×512）：</div>
           <img id="st-sel-card" class="card-preview" style="max-height:210px;object-fit:contain;" alt="NB3 starter card" />
           <div class="guide-box" id="st-sel-paths" style="font-family:ui-monospace,Menlo,monospace;font-size:10.5px;word-break:break-all;"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:11.5px;color:var(--mint);font-weight:700;">Step 1 换人设 NB3 Prompt：</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="group" style="gap:4px;">
+              <button id="btn-st-tab-restyle" class="active" style="padding:3px 8px;font-size:11px;">Step 1 换装 Prompt</button>
+              <button id="btn-st-tab-stamp" style="padding:3px 8px;font-size:11px;">Step 2 2×4 套白模</button>
+            </div>
             <button id="btn-copy-st-prompt" style="padding:3px 9px;font-size:11px;">📋 复制 Prompt</button>
           </div>
           <textarea id="st-sel-prompt" class="st-prompt-box" readonly></textarea>
@@ -344,12 +377,12 @@
       </div>
     </section>
 
-    <!-- VIEW TOPDOWN4: Complete 4-Direction Top-Down RPG Showcase + Playable WASD Sandbox! -->
+    <!-- VIEW TOPDOWN4: Complete 4-Direction Top-Down RPG Showcase + Playable WASD Sandbox -->
     <section id="view-topdown4" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;">
       <div class="toolbar-row" style="background:#26201c;">
         <div class="group">
           <span class="group-label">Top-Down 俯视 4 向实测：</span>
-          <span style="font-size:12px;color:var(--mint);font-weight:600;">仅需生成 3 个规范朝向（↓下 / →右 / ↑上），←左 自动镜像复用省 40% 算力 · 全部 8 帧无损提取（泄漏 0.00%–0.26%）</span>
+          <span style="font-size:12px;color:var(--mint);font-weight:600;">仅需生成 3 个规范朝向（↓下 / →右 / ↑上，单次 2×4 仅 3 次调用），←左 自动镜像复用 · 全部 8 帧无损提取（泄漏 0.00%–0.26%）</span>
         </div>
       </div>
 
@@ -367,12 +400,12 @@
           <canvas id="td-arena" class="arena-canvas" width="192" height="160"></canvas>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <div class="dpad">
-              <div></div><button id="dpad-u">↑</button><div></div>
-              <button id="dpad-l">←</button><button id="dpad-d">↓</button><button id="dpad-r">→</button>
+              <div></div><button id="dpad-u" type="button">↑</button><div></div>
+              <button id="dpad-l" type="button">←</button><button id="dpad-d" type="button">↓</button><button id="dpad-r" type="button">→</button>
             </div>
             <div style="flex:1;font-size:11px;color:#d6c9b6;line-height:1.5;">
               <div>当前操控：<b id="td-arena-name" style="color:var(--gold-soft);"></b></div>
-              <div>自动巡逻：<button id="btn-td-auto" class="active" style="padding:2px 8px;font-size:11px;margin-left:4px;">开（绕场4向演示）</button></div>
+              <div>自动巡逻：<button id="btn-td-auto" type="button" class="active" style="padding:2px 8px;font-size:11px;margin-left:4px;">开（绕场4向演示）</button></div>
             </div>
           </div>
         </div>
@@ -380,14 +413,14 @@
 
       <div class="strip-box" style="display:flex;flex-direction:column;gap:8px;">
         <div class="strip-hdr" style="margin-bottom:0;">
-          <span>🖼️ Skill 官方 Top-Down 4向选型海报存档</span>
+          <span>🖼️ Top-Down 4向选型海报存档</span>
           <span style="color:var(--mint);">西方奇幻 32×32 (0.26%) · 日系都市 48×48 (0.00%) · 中华武侠 64×64 (0.22%)</span>
         </div>
-        <img src="../samples/topdown4/showcase_topdown4_poster.png?v20261212v8" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="Top-Down 4-Direction Showcase Poster" />
+        <img src="../samples/topdown4/showcase_topdown4_poster.png?v20261213v20" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="Top-Down 4-Direction Showcase Poster" />
       </div>
     </section>
 
-    <!-- VIEW MATRIX: 3 Art Styles x 4 Detail Tiers (12 Live Animated 8-Frame Loops!) -->
+    <!-- VIEW MATRIX: 3 Art Styles x 4 Detail Tiers -->
     <section id="view-matrix" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;">
       <div class="toolbar-row" style="background:#26201c;">
         <div class="group">
@@ -396,7 +429,7 @@
           <button id="btn-mtx-true">📏 1:1 真实像素比例尺 (全统一 2×)</button>
         </div>
         <div style="font-size:11.5px;color:var(--mint);font-weight:600;">
-          日系都市 · 中华武侠（对标青云仙镇宝石级精致度）· 西方奇幻 × 32 / 48 / 64 / 128px 全部 8 帧同屏同步行走！
+          日系都市 · 东方武侠 · 西方奇幻 × 32 / 48 / 64 / 128px 全部 8 帧同屏同步行走（固定 0.105s 步频）
         </div>
       </div>
 
@@ -404,19 +437,19 @@
 
       <div class="strip-box" style="display:flex;flex-direction:column;gap:10px;">
         <div class="strip-hdr" style="margin-bottom:0;">
-          <span>🖼️ Skill 官方选型海报存档（3 画风 × 4 档分辨率 1:1 真实比例尺全家福）</span>
+          <span>🖼️ 选型海报存档（3 画风 × 4 档分辨率 1:1 真实比例尺全家福）</span>
           <span style="color:var(--mint);">全部 12 格由原创 CC0 白模驱动 · 严格整数无损提取</span>
         </div>
-        <img src="../samples/matrix/showcase_3x4_matrix_true_scale.png?v20261212v6" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="3x4 Matrix True Scale Poster" />
+        <img src="../samples/matrix/showcase_3x4_matrix_true_scale.png?v20261213v20" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="3x4 Matrix True Scale Poster" />
       </div>
     </section>
 
-    <!-- VIEW -1: 3 Distinct Art Styles on the EXACT SAME studio_64 CC0 Mannequin -->
+    <!-- VIEW STYLES: 3 Distinct Art Styles on studio_64 -->
     <section id="view-styles" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;">
       <div class="toolbar-row" style="background:#26201c;">
         <div class="group">
           <span class="group-label">同骨架跨画风实测：</span>
-          <span style="font-size:12px;color:var(--mint);font-weight:600;">全部共用同一套 CC0 studio_64 (64×64) 白模 · 遵守 64px 精简像素眼规范（告别五官过载喜感）· 严格整数 3×/4× 缩放</span>
+          <span style="font-size:12px;color:var(--mint);font-weight:600;">全部共用同一套 CC0 studio_64 (64×64) 白模 · 严格整数 3×/4× 缩放 · 独立步频 0.105s</span>
         </div>
         <div class="group">
           <button id="btn-sty-z3" class="active">纯整数 3× (192px)</button>
@@ -428,14 +461,14 @@
 
       <div class="strip-box" style="display:flex;flex-direction:column;gap:8px;">
         <div class="strip-hdr" style="margin-bottom:0;">
-          <span>🖼️ Skill 跨画风可视化横评海报（可直接放进开源文档）</span>
-          <span style="color:var(--mint);">中华武侠 0.00% · 西方奇幻 0.00% · 日系都市 0.42% 混像素泄漏</span>
+          <span>🖼️ 跨画风可视化横评海报</span>
+          <span style="color:var(--mint);">东方武侠 0.17% · 西方奇幻 0.00% · 日系都市 0.42% 混像素泄漏</span>
         </div>
-        <img src="../samples/styles/showcase_3_styles_studio64_poster.png?v20261212v5" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="3 Art Styles Showcase Poster" />
+        <img src="../samples/styles/showcase_3_styles_studio64_poster.png?v20261213v20" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="3 Art Styles Showcase Poster" />
       </div>
     </section>
 
-    <!-- VIEW 0: Real NB3 Stamped 4-Archetype Showcase (Modern Male Protagonist) -->
+    <!-- VIEW SAMPLES: Real NB3 Stamped 4-Archetype Showcase -->
     <section id="view-samples" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;">
       <div class="toolbar-row" style="background:#26201c;">
         <div class="group">
@@ -454,25 +487,25 @@
 
       <div class="strip-box" style="display:flex;flex-direction:column;gap:10px;">
         <div class="strip-hdr" style="margin-bottom:0;">
-          <span>🖼️ Skill 可视化存档海报（可直接用于开源 README / 选型文档）</span>
-          <span style="color:var(--mint);">全线混像素泄漏 &lt; 0.8% · 100% 原创 CC0 白模驱动</span>
+          <span>🖼️ 4 体型实测海报存档</span>
+          <span style="color:var(--mint);">全线混像素泄漏 &lt; 0.8% · 红脚线自动读取各样片真实 footY</span>
         </div>
         <div style="display:grid;grid-template-columns:280px 1fr;gap:12px;align-items:start;">
           <div style="background:#191513;border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:8px;">
             <div style="font-size:11px;color:var(--gold-soft);margin-bottom:6px;font-weight:700;">统一设定图 ref1（仅输入这 1 张）</div>
-            <img src="../samples/modern_boy/ref1_modern_boy.png?v20261212v4" style="width:100%;border-radius:6px;image-rendering:pixelated;display:block;" alt="ref1 modern boy" />
+            <img src="../samples/modern_boy/ref1_modern_boy.png?v20261213v20" style="width:100%;border-radius:6px;image-rendering:pixelated;display:block;" alt="ref1 modern boy" />
             <div style="font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.45;">
-              同一张现代男主设定图，分别套用 4 套原创 CC0 白模（32/48/64/128px），全部一次出图零返工！
+              同一张现代少年设定图，分别套用 4 套原创 CC0 白模（32/48/64/128px），全部一次出图零返工。
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <img src="../samples/modern_boy/showcase_4_archetypes_true_scale.png?v20261212v4" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="True scale lineup poster" />
+            <img src="../samples/modern_boy/showcase_4_archetypes_true_scale.png?v20261213v20" style="width:100%;border-radius:8px;border:1px solid rgba(255,255,255,0.12);image-rendering:pixelated;display:block;" alt="True scale lineup poster" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 1: Single-Archetype Full Directional Inspector -->
+    <!-- VIEW INSPECTOR: Single-Archetype Full Directional Inspector (All 5 Archetypes!) -->
     <section id="view-inspector" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:14px;">
       <div class="arch-grid" id="arch-cards"></div>
 
@@ -497,8 +530,9 @@
           <h3 style="margin-top:2px;">
             <span>📐 NB3 直出 ref2 姿卡</span>
             <span class="group" style="gap:4px;">
-              <button id="btn-h0" class="active" style="padding:2px 7px;font-size:10.5px;">前半 F1–F4</button>
-              <button id="btn-h1" style="padding:2px 7px;font-size:10.5px;">后半 F5–F8</button>
+              <button id="btn-2x4" class="active" style="padding:2px 7px;font-size:10.5px;">2×4 全8帧 ⭐</button>
+              <button id="btn-h0" style="padding:2px 7px;font-size:10.5px;">h0 F1–F4</button>
+              <button id="btn-h1" style="padding:2px 7px;font-size:10.5px;">h1 F5–F8</button>
             </span>
           </h3>
           <div id="ref2-caption" style="font-size:11px;color:var(--muted);"></div>
@@ -518,40 +552,48 @@
       </div>
     </section>
 
-    <!-- VIEW 2: 4-Archetype Live Side-by-Side Comparison Wall -->
+    <!-- VIEW COMPARE: 5-Archetype Live Side-by-Side Comparison Wall -->
     <section id="view-compare" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;">
       <div class="toolbar-row" style="background:#26201c;">
         <div class="group">
           <span class="group-label">对比缩放比例：</span>
-          <button id="btn-scale-norm" class="active">📐 等高对齐（比头身比与剪影）</button>
-          <button id="btn-scale-true">📏 1:1 真实像素比例尺（比 32 vs 48 vs 64 vs 128 大小）</button>
+          <button id="btn-scale-norm" class="active">📐 纯整数等高对齐（7× / 5× / 3× / 2× / 2×）</button>
+          <button id="btn-scale-true">📏 1:1 真实像素比例尺（统一 2×：32 / 48 / 64 / 96 / 128）</button>
         </div>
         <div class="group" id="cmp-dir-group"></div>
       </div>
-      <div class="cmp-grid" id="cmp-grid"></div>
+      <div class="cmp-grid cols-5" id="cmp-grid"></div>
     </section>
 
-    <!-- VIEW 3: 14 Clean-Room Universal Everyday Action Mannequins -->
+    <!-- VIEW ACTIONS: All 17 Clean-Room Actions (14 uni_* + 3 rpg_*) x 2 Archetypes (studio_64 & oakhaven_96) -->
     <section id="view-actions" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:12px;">
       <div class="toolbar-row" style="background:#26201c;">
-        <div class="group">
-          <span class="group-label">动作朝向试看（6套支持真4向）：</span>
-          <button class="active" data-actdir="0">↘ SE 东南</button>
-          <button data-actdir="1">↙ SW 西南</button>
-          <button data-actdir="2">↗ NE 东北(背)</button>
-          <button data-actdir="3">↖ NW 西北(背)</button>
+        <div class="group" id="act-arch-group">
+          <span class="group-label">动作体型：</span>
+          <button class="active" data-actarch="studio_64">studio_64 (64×64 · 160×90 · 16×)</button>
+          <button data-actarch="oakhaven_96">oakhaven_96 (96×96 · 224×126 · 12×)</button>
         </div>
-        <div style="font-size:11.5px;color:var(--muted);">
-          基于 Studio 64×64 等距白模体系 · 全部 14 套原创通用日常动作 · 一次画好全镇 NPC 通用复刻
+        <div class="group" id="act-cat-group">
+          <span class="group-label">分类：</span>
+          <button class="active" data-actfilter="all">全部 (17)</button>
+          <button data-actfilter="uni">通用日常 (14)</button>
+          <button data-actfilter="rpg">RPG 专属 (3)</button>
+        </div>
+        <div class="group">
+          <span class="group-label">朝向（8套真4向）：</span>
+          <button class="active" data-actdir="0">↘ SE</button>
+          <button data-actdir="1">↙ SW</button>
+          <button data-actdir="2">↗ NE(背)</button>
+          <button data-actdir="3">↖ NW(背)</button>
         </div>
       </div>
       <div class="act-layout">
         <div class="act-grid" id="act-grid"></div>
-        <div class="side-panel" style="width:100%;">
+        <div class="side-panel" style="width:100%;position:sticky;top:12px;">
           <h3 id="act-panel-title">动作详情</h3>
           <div class="guide-box" id="act-panel-meta"></div>
-          <h3 style="margin-top:4px;">📐 NB3 20× 直出 ref2 姿卡</h3>
-          <div id="act-ref2-cap" style="font-size:11px;color:var(--muted);"></div>
+          <h3 style="margin-top:4px;" id="act-ref2-hdr">📐 NB3 整数直出 ref2 姿卡</h3>
+          <div id="act-ref2-cap" style="font-size:11px;color:var(--muted);word-break:break-all;"></div>
           <img id="act-ref2-img" class="card-preview" alt="Action ref2 pose card" />
         </div>
       </div>
@@ -559,17 +601,49 @@
   </main>
 
   <script>
-    const VER = 'v20261212v12';
-    const ARCH_ORDER = ['chibi_32', 'cozy_48', 'studio_64', 'heroic_128'];
-    const INT_NORM_ZOOM = { chibi_32: 7, cozy_48: 5, studio_64: 4, heroic_128: 2 };
-    const MTX_NORM_ZOOM = { chibi_32: 6, cozy_48: 4, studio_64: 3, heroic_128: 2 };
+    'use strict';
+
+    const VER = 'v20261213v20';
+    const ARCH_ORDER = ['chibi_32', 'cozy_48', 'studio_64', 'oakhaven_96', 'heroic_128'];
+    const LEGACY_4_ARCH = ['chibi_32', 'cozy_48', 'studio_64', 'heroic_128'];
+
+    // Strict integer zoom tables (CSS width/height ALWAYS === canvas.width * integerZoom)
+    const THUMB_ZOOM = { chibi_32: 2, cozy_48: 2, studio_64: 1, oakhaven_96: 1, heroic_128: 1 };
+    const CMP_NORM_ZOOM = { chibi_32: 7, cozy_48: 5, studio_64: 3, oakhaven_96: 2, heroic_128: 2 };
+    const SMP_NORM_ZOOM = { chibi_32: 7, cozy_48: 5, studio_64: 4, heroic_128: 2 };
     const SMP_PAIR_ZOOM = { chibi_32: 4, cozy_48: 3, studio_64: 2, heroic_128: 1 };
+    const MTX_NORM_ZOOM = { chibi_32: 6, cozy_48: 4, studio_64: 3, heroic_128: 2 };
+    const TD_CARD_ZOOM = { chibi_32: 4, cozy_48: 3, studio_64: 2 };
+    const ACT_ZOOM = { studio_64: 2, oakhaven_96: 2 }; // 64->128px (2x), 96->192px (2x)
+
+    // Exact v2.0 integer scale & grid fallback table (synced 1:1 with MANNEQUIN_CATALOG.json)
     const NB3_PX_NOTE = {
-      chibi_32: '26.7× 实像素/格',
-      cozy_48: '20.0× 实像素/格',
-      studio_64: '20.0× 实像素/格',
-      heroic_128: '10.6× 实像素/格',
+      chibi_32: '1×4 96×54 (20× 整数) · 2×4 104×78 (20× 整数)',
+      cozy_48: '1×4 128×72 (20× 整数) · 2×4 140×105 (16× 整数)',
+      studio_64: '1×4 160×90 (16× 整数) · 2×4 180×135 (12× 整数)',
+      oakhaven_96: '1×4 224×126 (12× 整数) · 2×4 240×180 (10× 整数)',
+      heroic_128: '1×4 256×144 (10× 整数 · 仅 h0+h1 分拆)',
     };
+
+    // Clean genre & craft benchmarks (zero commercial game titles)
+    const ARCH_GENRE_NOTE = {
+      chibi_32: '经典 16-bit Q版 RPG · 轻量化萌系/宠物/种田游戏',
+      cozy_48: '暖系生活模拟 RPG · 小镇探索与地牢冒险',
+      studio_64: '全能等距 2:1 / 经典 16-bit 精致 RPG 主推标杆',
+      oakhaven_96: 'HiDPI 96px 等距 RPG · 1:1 匹配 128×64 地砖与 104px 门洞 (#3B2D36 描边)',
+      heroic_128: '高清战棋 / 动作像素 RPG · 精细铠甲与披风剪影',
+    };
+    const STYLE_GENRE_NOTE = {
+      jp_urban: '现代都市校园 / 暖色日常叙事 RPG',
+      cn_wuxia: '东方仙侠古镇 / 江湖武侠水墨风 RPG',
+      west_fantasy: '西方奇幻骑士 / 复古战棋与冒险 JRPG',
+    };
+    const TD_GENRE_NOTE = {
+      chibi_32: '16-bit 俯视奇幻 RPG · 超萌 Q 版 32×32',
+      cozy_48: '暖系生活模拟 · 3/4 俯视城镇 48×48',
+      studio_64: '高精国风武侠 · 64×64 宝石级俯视 RPG',
+    };
+
     const ISO_DIRS = [
       { row: 0, code: 'S',  label: '↓ 正南 (S)',  pos: [2, 1] },
       { row: 1, code: 'SE', label: '↘ 东南 (SE)', pos: [2, 2] },
@@ -587,17 +661,76 @@
       { row: 3, code: 'W', label: '← 向左 (Left)',  pos: [1, 0] },
     ];
 
+    // Safe HTML escaper + DOM builder helpers (zero dynamic innerHTML XSS risk!)
+    function escHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function el(tag, props, children) {
+      const node = document.createElement(tag);
+      if (props) {
+        for (const [k, v] of Object.entries(props)) {
+          if (v === undefined || v === null) continue;
+          if (k === 'className') node.className = String(v);
+          else if (k === 'text') node.textContent = String(v);
+          else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+          else if (k === 'dataset' && typeof v === 'object') {
+            for (const [dk, dv] of Object.entries(v)) node.dataset[dk] = String(dv);
+          } else if (k === 'width' || k === 'height') {
+            node[k] = Number(v);
+          } else if (k === 'src' || k === 'alt' || k === 'id' || k === 'title' || k === 'type') {
+            node[k] = String(v);
+          } else {
+            node.setAttribute(k, String(v));
+          }
+        }
+      }
+      if (children !== undefined && children !== null) {
+        const list = Array.isArray(children) ? children : [children];
+        for (const ch of list) {
+          if (ch === undefined || ch === null || ch === false) continue;
+          node.appendChild(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+        }
+      }
+      return node;
+    }
+
+    function resolveRepoPath(relPath) {
+      if (!relPath) return '';
+      const clean = String(relPath).replace(/^\/+/, '');
+      if (clean.startsWith('mannequins/') || clean.startsWith('samples/') || clean.startsWith('starters/')) {
+        return `../${clean}`;
+      }
+      return `../mannequins/${clean}`;
+    }
+
+    function normalizeDisplayPath(relPath) {
+      if (!relPath) return '';
+      const clean = String(relPath).replace(/^\/+/, '');
+      if (clean.startsWith('mannequins/') || clean.startsWith('samples/') || clean.startsWith('starters/')) {
+        return clean;
+      }
+      return `mannequins/${clean}`;
+    }
+
     const st = {
       view: 'starters',
       persp: 'iso8',
       arch: 'studio_64',
       kind: 'walk',
       focusRow: 1,       // SE for iso8, S for topdown4
-      cardHalf: 0,
+      cardMode: '2x4',   // '2x4' | 'h0' | 'h1'
       playing: true,
       speed: 1.0,
       frame: 0,
       timer: 0,
+      walkFrame: 0,      // Dedicated 0.105s walk loop for matrix/samples/styles/topdown4!
+      walkTimer: 0,
       showGuides: true,
       bgIdx: 0,
       cmpTrueScale: false,
@@ -606,39 +739,68 @@
       smpPairMode: true,
       mtxTrueScale: false,
       styleZoom: 3,
-      tdSelectedIdx: 2,  // default to 64x64 Wuxia or switchable to 32/48/64
+      tdSelectedIdx: 2,
       tdAutoPatrol: true,
+      actArch: 'studio_64',
+      actFilter: 'all',  // 'all' | 'uni' | 'rpg'
       actDir: 0,
-      actSelectedIdx: 0,
+      actSelectedId: 'uni_sleep_bed',
       actFrame: 0,
       actTimer: 0,
+      starterPromptTab: 'restyle', // 'restyle' | 'stamp'
     };
+
     const BGS = [['bg-paper', '暖宣纸'], ['bg-dark', '深墨底'], ['bg-magenta', 'NB3 品红底']];
     const SPEEDS = [0.5, 1.0, 1.5];
 
     let catalog = null;
-    let actionsCatalog = null;
+    const actionsCatalogs = { studio_64: null, oakhaven_96: null };
+    let sampleMeta = null;
+    let stylesMeta = null;
+    let matrixMeta = null;
+    let tdMeta = null;
+    let startersCatalog = null;
+    let selectedStarterIdx = 7; // default to studio_64 cn_xianxia
+
     const imgCache = {};
+    let rafId = null;
+    let lastTs = 0;
+
+    function loadImg(url) {
+      if (!imgCache[url]) {
+        const im = new Image();
+        im.onload = () => {
+          if (!rafId && st.view !== 'starters') renderCurrentView(0);
+        };
+        im.src = `${url}?${VER}`;
+        imgCache[url] = im;
+      }
+      return imgCache[url];
+    }
 
     function getSheet(aid, persp, kind) {
-      const key = `${aid}/${persp}/${kind}`;
-      if (!imgCache[key]) {
-        const im = new Image();
-        im.src = `../mannequins/${aid}/${persp}/${kind}.png?${VER}`;
-        imgCache[key] = im;
-      }
-      return imgCache[key];
+      const sheetRel = catalog?.archetypes?.[aid]?.locomotion?.[persp]?.cycles?.[kind]?.sheet;
+      const url = sheetRel ? resolveRepoPath(sheetRel) : `../mannequins/${aid}/${persp}/${kind}.png`;
+      return loadImg(url);
     }
-    function getActionImg(relPath) {
-      if (!imgCache[relPath]) {
-        const im = new Image();
-        im.src = `../${relPath}?${VER}`;
-        imgCache[relPath] = im;
-      }
-      return imgCache[relPath];
+
+    function getAssetImg(relPath) {
+      return loadImg(resolveRepoPath(relPath));
     }
 
     function curDirs() { return st.persp === 'iso8' ? ISO_DIRS : TD_DIRS; }
+
+    function curActionsCatalog() {
+      return actionsCatalogs[st.actArch] || actionsCatalogs.studio_64 || actionsCatalogs.oakhaven_96;
+    }
+
+    function filteredActions() {
+      const ac = curActionsCatalog();
+      if (!ac || !Array.isArray(ac.actions)) return [];
+      if (st.actFilter === 'uni') return ac.actions.filter(a => String(a.id).startsWith('uni_'));
+      if (st.actFilter === 'rpg') return ac.actions.filter(a => String(a.id).startsWith('rpg_'));
+      return ac.actions;
+    }
 
     const archCardsEl = document.getElementById('arch-cards');
     const compassEl = document.getElementById('compass');
@@ -663,20 +825,87 @@
     const styleCharCtxs = [];
     const mtxCells = [];
     const tdCardCtxs = [];
-    const actCtxs = [];
-    let sampleMeta = null;
-    let stylesMeta = null;
-    let matrixMeta = null;
-    let tdMeta = null;
-    let startersCatalog = null;
-    let selectedStarterIdx = 7; // default to studio_64 cn_xianxia!
+    const actEntries = [];
 
-    // Playable Top-Down Arena State (logical 192x160 pixel world scaled 2x -> 384x320!)
+    // Playable Top-Down Arena State (logical 192x160 pixel world scaled 2x -> 384x320)
     const arena = { x: 96, y: 92, dir: 0, moving: false, frame: 0, t: 0, patrolT: 0 };
     const keysDown = {};
 
+    function clearKeysDown() {
+      for (const k of Object.keys(keysDown)) keysDown[k] = false;
+    }
+
+    function hasManualArenaInput() {
+      return st.view === 'topdown4' && Boolean(
+        keysDown.w || keysDown.a || keysDown.s || keysDown.d ||
+        keysDown.arrowup || keysDown.arrowdown || keysDown.arrowleft || keysDown.arrowright
+      );
+    }
+
+    function shouldRunRaf() {
+      if (document.hidden) return false;
+      if (st.view === 'starters') return false;
+      if (st.playing) return true;
+      return hasManualArenaInput();
+    }
+
+    function stopRaf() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function ensureRaf() {
+      if (shouldRunRaf()) {
+        if (rafId === null) {
+          lastTs = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      } else {
+        stopRaf();
+        if (!document.hidden && st.view !== 'starters') {
+          renderCurrentView(0);
+        }
+      }
+    }
+
+    function showBanner(msg, isError = false) {
+      const box = document.getElementById('status-banner');
+      const txt = document.getElementById('status-banner-text');
+      box.classList.remove('hidden', 'warn');
+      if (!isError) box.classList.add('warn');
+      txt.textContent = msg;
+    }
+
+    function formatArchNb3Note(aid, a) {
+      if (!a) return NB3_PX_NOTE[aid] || '';
+      const g1 = Array.isArray(a.nb3Grid) ? `${a.nb3Grid[0]}×${a.nb3Grid[1]}` : '';
+      const s1 = a.nb3Scale1x4 ? `${a.nb3Scale1x4}×` : '';
+      const part1 = g1 ? `1×4 ${g1} (${s1})` : '';
+      if (Array.isArray(a.nb3Grid2x4) && a.nb3Scale2x4) {
+        return `${part1} · 2×4 ${a.nb3Grid2x4[0]}×${a.nb3Grid2x4[1]} (${a.nb3Scale2x4}× 整数)`;
+      }
+      return `${part1} (仅 1×4 分拆)` || NB3_PX_NOTE[aid] || '';
+    }
+
+    function drawGuidesAndShadow(ctx, cell, footY, drawGuides) {
+      if (drawGuides && st.showGuides) {
+        ctx.fillStyle = 'rgba(70, 130, 210, 0.28)';
+        ctx.fillRect(Math.floor(cell / 2), 2, 1, cell - 4);
+        ctx.fillStyle = 'rgba(215, 72, 64, 0.48)';
+        const step = Math.max(3, Math.round(cell / 20));
+        for (let x = 4; x < cell - 4; x += step) ctx.fillRect(x, footY, Math.max(2, step - 1), 1);
+      }
+      const sw = Math.round(cell * 0.24);
+      const sh = Math.max(2, Math.round(cell / 32));
+      ctx.fillStyle = 'rgba(24, 16, 12, 0.22)';
+      ctx.fillRect(Math.floor((cell - sw) / 2), footY, sw, sh);
+    }
+
     function drawMannequinCell(ctx, aid, persp, kind, rowIdx, fIdx, drawGuides = true) {
-      const cfg = catalog.archetypes[aid];
+      const cfg = catalog?.archetypes?.[aid];
+      if (!cfg || !ctx) return;
       const cell = cfg.cell;
       if (ctx.canvas.width !== cell || ctx.canvas.height !== cell) {
         ctx.canvas.width = cell;
@@ -684,54 +913,55 @@
       }
       ctx.clearRect(0, 0, cell, cell);
       ctx.imageSmoothingEnabled = false;
-      const footY = cfg.footY;
-      if (drawGuides && st.showGuides) {
-        ctx.fillStyle = 'rgba(70, 130, 210, 0.28)';
-        ctx.fillRect(Math.floor(cell / 2), 2, 1, cell - 4);
-        ctx.fillStyle = 'rgba(215, 72, 64, 0.44)';
-        const step = Math.max(3, Math.round(cell / 20));
-        for (let x = 4; x < cell - 4; x += step) ctx.fillRect(x, footY, Math.max(2, step - 1), 1);
-      }
+      drawGuidesAndShadow(ctx, cell, cfg.footY, drawGuides);
       const im = getSheet(aid, persp, kind);
       if (im && im.complete && im.naturalWidth > 0) {
-        const sw = Math.round(cell * 0.24);
-        const sh = Math.max(2, Math.round(cell / 32));
-        ctx.fillStyle = 'rgba(24, 16, 12, 0.22)';
-        ctx.fillRect(Math.floor((cell - sw) / 2), footY, sw, sh);
         ctx.drawImage(im, (fIdx % 8) * cell, rowIdx * cell, cell, cell, 0, 0, cell, cell);
       }
     }
 
     function buildArchCards() {
-      archCardsEl.innerHTML = '';
+      archCardsEl.replaceChildren();
+      if (!catalog) return;
       for (const aid of ARCH_ORDER) {
         const a = catalog.archetypes[aid];
-        const card = document.createElement('div');
-        card.className = 'arch-card' + (aid === st.arch ? ' active' : '');
-        card.dataset.arch = aid;
-        card.innerHTML = `
-          <div class="arch-thumb"><canvas width="${a.cell}" height="${a.cell}" style="width:${a.cell <= 64 ? 64 : 64}px;height:${a.cell <= 64 ? 64 : 64}px"></canvas></div>
-          <div class="arch-meta">
-            <div class="arch-top">
-              <span class="arch-name">${a.name}</span>
-              <span class="pill">${a.cell}×${a.cell}</span>
-            </div>
-            <div class="arch-stats">身高 <b>${a.targetH}</b> · ${a.ratio}</div>
-            <div class="arch-games">${a.games}</div>
-          </div>
-        `;
+        if (!a) continue;
+        const z = THUMB_ZOOM[aid] || 1;
+        const disp = a.cell * z;
+        const cv = el('canvas', {
+          width: a.cell,
+          height: a.cell,
+          style: { width: `${disp}px`, height: `${disp}px` },
+        });
+        const card = el('div', {
+          className: 'arch-card' + (aid === st.arch ? ' active' : ''),
+          dataset: { arch: aid },
+        }, [
+          el('div', { className: 'arch-thumb' }, cv),
+          el('div', { className: 'arch-meta' }, [
+            el('div', { className: 'arch-top' }, [
+              el('span', { className: 'arch-name', text: a.name }),
+              el('span', { className: 'pill', text: `${a.cell}×${a.cell}` }),
+            ]),
+            el('div', { className: 'arch-stats' }, [
+              '身高 ', el('b', { text: a.targetH }), ` · ${a.ratio} · footY=${a.footY}`,
+            ]),
+            el('div', { className: 'arch-games', text: ARCH_GENRE_NOTE[aid] || a.enName }),
+          ]),
+        ]);
         card.addEventListener('click', () => {
           st.arch = aid;
           document.querySelectorAll('.arch-card').forEach(c => c.classList.toggle('active', c.dataset.arch === aid));
           syncInspectorMeta();
+          if (!rafId) renderCurrentView(0);
         });
         archCardsEl.appendChild(card);
-        thumbCtxs[aid] = card.querySelector('canvas').getContext('2d');
+        thumbCtxs[aid] = cv.getContext('2d');
       }
     }
 
     function buildCompass() {
-      compassEl.innerHTML = '';
+      compassEl.replaceChildren();
       dirCtxs = {};
       const dirs = curDirs();
       if (st.focusRow >= dirs.length) st.focusRow = st.persp === 'iso8' ? 1 : 0;
@@ -739,55 +969,79 @@
       for (const d of dirs) grid[d.pos[0] * 3 + d.pos[1]] = d;
 
       const CORNER_NOTES = {
-        0: '🟩 Top-Down 4向\n经典俯视 RPG 模式',
-        2: '⚡ 仅需生成 3 向\nS / E / N（W 自动镜像）',
-        6: '🎮 适用类型\nPokémon · 星露谷 · 塞尔达',
-        8: '📐 严守 NB3 块格铁律\n最高 26.7× 实像素/格',
+        0: ['🟩 Top-Down 4向', '经典俯视 RPG 模式'],
+        2: ['⚡ 仅需生成 3 向', 'S / E / N（W 自动镜像）'],
+        6: ['🎮 适用类型', '像素 RPG · 农场经营 · 地牢冒险'],
+        8: ['📐 NB3 整数块格铁律', '10×–20× 纯整数无损放大'],
       };
 
+      const cell = catalog?.archetypes?.[st.arch]?.cell || 64;
+      const zComp = Math.max(1, Math.floor(144 / cell));
+      const dComp = cell * zComp;
+
       grid.forEach((info, idx) => {
-        const div = document.createElement('div');
         if (idx === 4) {
-          div.className = 'cell center';
-          div.innerHTML = `<span class="lbl">焦点放大</span><canvas width="64" height="64" style="width:142px;height:142px"></canvas>`;
-          centerCtx = div.querySelector('canvas').getContext('2d');
+          const cv = el('canvas', { width: cell, height: cell, style: { width: `${dComp}px`, height: `${dComp}px` } });
+          const div = el('div', { className: 'cell center' }, [
+            el('span', { className: 'lbl', text: '焦点放大' }),
+            cv,
+          ]);
+          centerCtx = cv.getContext('2d');
+          compassEl.appendChild(div);
         } else if (!info) {
-          div.className = 'cell empty-pad';
-          div.innerHTML = (CORNER_NOTES[idx] || '').replace(/\n/g, '<br/>');
+          const lines = CORNER_NOTES[idx] || [];
+          const div = el('div', { className: 'cell empty-pad' });
+          lines.forEach((line, li) => {
+            if (li > 0) div.appendChild(document.createElement('br'));
+            div.appendChild(document.createTextNode(line));
+          });
+          compassEl.appendChild(div);
         } else {
-          div.className = 'cell' + (info.row === st.focusRow ? ' focus' : '');
-          div.innerHTML = `<span class="lbl">${info.label}</span><canvas width="64" height="64" style="width:130px;height:130px"></canvas>`;
-          dirCtxs[info.row] = { el: div, ctx: div.querySelector('canvas').getContext('2d') };
+          const cv = el('canvas', { width: cell, height: cell, style: { width: `${dComp}px`, height: `${dComp}px` } });
+          const div = el('div', { className: 'cell' + (info.row === st.focusRow ? ' focus' : '') }, [
+            el('span', { className: 'lbl', text: info.label }),
+            cv,
+          ]);
+          dirCtxs[info.row] = { el: div, ctx: cv.getContext('2d') };
           div.addEventListener('click', () => {
             st.focusRow = info.row;
             Object.values(dirCtxs).forEach(o => o.el.classList.remove('focus'));
             div.classList.add('focus');
             syncInspectorMeta();
+            if (!rafId) renderCurrentView(0);
           });
+          compassEl.appendChild(div);
         }
-        compassEl.appendChild(div);
       });
     }
 
     function buildStrip() {
-      stripEl.innerHTML = '';
+      stripEl.replaceChildren();
       stripCells.length = 0;
+      const cell = catalog?.archetypes?.[st.arch]?.cell || 64;
+      const zStrip = Math.max(1, Math.floor(128 / cell));
+      const dStrip = cell * zStrip;
       for (let f = 0; f < 8; f++) {
-        const d = document.createElement('div');
-        d.className = 'fcell';
-        d.innerHTML = `<span class="lbl">F${f + 1}</span><canvas width="64" height="64" style="width:98px;height:98px"></canvas>`;
+        const cv = el('canvas', { width: cell, height: cell, style: { width: `${dStrip}px`, height: `${dStrip}px` } });
+        const d = el('div', { className: 'fcell' }, [
+          el('span', { className: 'lbl', text: `F${f + 1}` }),
+          cv,
+        ]);
         d.addEventListener('click', () => {
           st.playing = false;
           st.frame = f;
           document.getElementById('btn-play').textContent = '▶ 播放';
+          ensureRaf();
         });
         stripEl.appendChild(d);
-        stripCells.push({ el: d, ctx: d.querySelector('canvas').getContext('2d') });
+        stripCells.push({ el: d, ctx: cv.getContext('2d') });
       }
     }
 
     function applyInspectorCanvasSizes() {
-      const cell = catalog.archetypes[st.arch].cell;
+      const a = catalog?.archetypes?.[st.arch];
+      if (!a) return;
+      const cell = a.cell;
       const zComp = Math.max(1, Math.floor(144 / cell));
       const dComp = cell * zComp;
       const zStrip = Math.max(1, Math.floor(128 / cell));
@@ -807,176 +1061,262 @@
     }
 
     function syncInspectorMeta() {
+      if (!catalog) return;
       applyInspectorCanvasSizes();
       const a = catalog.archetypes[st.arch];
+      if (!a) return;
       const dirs = curDirs();
       const d = dirs[st.focusRow] || dirs[0];
       document.getElementById('side-arch-title').textContent = a.name;
       document.getElementById('side-arch-pill').textContent = `${a.cell}×${a.cell} · ${a.ratio}`;
-      document.getElementById('side-guide-box').innerHTML = `
-        <div><b>代表游戏：</b>${a.games}</div>
-        <div style="margin-top:4px;"><b>站立身高：</b>${a.targetH}（脚底红线 y=${a.footY}）</div>
-        <div style="margin-top:4px;"><b>NB3 2K 网格：</b>${a.nb3Grid[0]}×${a.nb3Grid[1]}（<span style="color:var(--mint)">${NB3_PX_NOTE[st.arch]}</span>）</div>
-        <div style="margin-top:4px;color:var(--muted);">${a.styleNote}</div>
-      `;
+
+      const guideBox = document.getElementById('side-guide-box');
+      guideBox.replaceChildren(
+        el('div', null, [el('b', { text: '定位场景：' }), ARCH_GENRE_NOTE[st.arch] || a.enName]),
+        el('div', { style: { marginTop: '4px' } }, [
+          el('b', { text: '站立身高：' }),
+          `${a.targetH}（脚底红线 y=${a.footY} · headRatio=${a.headRatio}）`,
+        ]),
+        el('div', { style: { marginTop: '4px' } }, [
+          el('b', { text: 'NB3 整数网格：' }),
+          el('span', { style: { color: 'var(--mint)' }, text: formatArchNb3Note(st.arch, a) }),
+        ]),
+        el('div', { style: { marginTop: '4px', color: 'var(--muted)' }, text: a.styleNote }),
+      );
+
       document.getElementById('strip-title').textContent =
         `当前：${a.name} (${a.cell}×${a.cell}) · ${st.persp === 'iso8' ? '等距8向' : '俯视4向'} · ${st.kind.toUpperCase()} · ${d.label} · 8帧逐帧拆解`;
+
+      const has2x4 = Boolean(a.nb3Grid2x4 && a.locomotion?.[st.persp]?.cycles?.[st.kind]?.cards2x4);
+      const btn2x4 = document.getElementById('btn-2x4');
+      const btnH0 = document.getElementById('btn-h0');
+      const btnH1 = document.getElementById('btn-h1');
+      btn2x4.disabled = !has2x4;
+      btn2x4.title = has2x4 ? '单张 4:3 2×4 直出全 8 帧（v2.0 推荐）' : `${a.id} 仅支持 1×4 h0+h1 分拆模式`;
+      if (!has2x4 && st.cardMode === '2x4') st.cardMode = 'h0';
+      btn2x4.classList.toggle('active', st.cardMode === '2x4');
+      btnH0.classList.toggle('active', st.cardMode === 'h0');
+      btnH1.classList.toggle('active', st.cardMode === 'h1');
+
       const baseCode = ({ NW: 'NE', W: 'E', SW: 'SE' }[d.code]) || d.code;
       const mirrorHint = baseCode !== d.code ? `（${d.code} 镜像复用 ${baseCode} 姿卡）` : '';
-      document.getElementById('ref2-caption').textContent =
-        `ref2_${st.kind}_${baseCode}_h${st.cardHalf}.png · 2560×1440 (${a.nb3Grid[0]}×${a.nb3Grid[1]}) ${mirrorHint}`;
-      document.getElementById('ref2-img').src =
-        `../mannequins/${st.arch}/${st.persp}/cards/ref2_${st.kind}_${baseCode}_h${st.cardHalf}.png?${VER}`;
+      const cycObj = a.locomotion?.[st.persp]?.cycles?.[st.kind];
+      let relCard = '';
+      let capText = '';
+      if (st.cardMode === '2x4' && has2x4) {
+        relCard = cycObj.cards2x4[baseCode] || `${st.arch}/${st.persp}/cards/ref2_${st.kind}_${baseCode}_2x4.png`;
+        const [cw, ch] = a.nb3CardSize2x4 || [0, 0];
+        const [gw, gh] = a.nb3Grid2x4 || [0, 0];
+        capText = `${normalizeDisplayPath(relCard)} · ${cw}×${ch} (${gw}×${gh} · ${a.nb3Scale2x4}× 整数 · 4:3 单次直出全8帧) ${mirrorHint}`;
+      } else {
+        const halfKey = st.cardMode === 'h1' ? 'cardsH1' : 'cardsH0';
+        const suffix = st.cardMode === 'h1' ? 'h1' : 'h0';
+        relCard = cycObj?.[halfKey]?.[baseCode] || `${st.arch}/${st.persp}/cards/ref2_${st.kind}_${baseCode}_${suffix}.png`;
+        const [cw, ch] = a.nb3CardSize1x4 || [0, 0];
+        const [gw, gh] = a.nb3Grid || [0, 0];
+        const splitNote = !has2x4 ? ' · 1×4 分拆专用' : '';
+        capText = `${normalizeDisplayPath(relCard)} · ${cw}×${ch} (${gw}×${gh} · ${a.nb3Scale1x4}× 整数${splitNote}) ${mirrorHint}`;
+      }
+      document.getElementById('ref2-caption').textContent = capText.trim();
+      document.getElementById('ref2-img').src = `${resolveRepoPath(relCard)}?${VER}`;
     }
 
     function buildCompareWall() {
-      cmpDirGroupEl.innerHTML = '<span class="group-label">同屏对比朝向：</span>';
+      cmpDirGroupEl.replaceChildren(el('span', { className: 'group-label', text: '同屏对比朝向：' }));
       const dirs = curDirs();
       if (st.cmpDirRow >= dirs.length) st.cmpDirRow = st.persp === 'iso8' ? 1 : 0;
       dirs.forEach(d => {
-        const b = document.createElement('button');
-        b.textContent = d.label;
-        if (d.row === st.cmpDirRow) b.className = 'active';
+        const b = el('button', { text: d.label, className: d.row === st.cmpDirRow ? 'active' : '' });
         b.addEventListener('click', () => {
           st.cmpDirRow = d.row;
           cmpDirGroupEl.querySelectorAll('button').forEach((x, i) => x.classList.toggle('active', i === d.row));
+          if (!rafId) renderCurrentView(0);
         });
         cmpDirGroupEl.appendChild(b);
       });
 
-      cmpGridEl.innerHTML = '';
+      cmpGridEl.replaceChildren();
+      if (!catalog) return;
       for (const aid of ARCH_ORDER) {
         const a = catalog.archetypes[aid];
-        const card = document.createElement('div');
-        card.className = 'cmp-card';
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <b style="font-size:14px;color:var(--gold-soft);">${a.name}</b>
-            <span class="pill">${a.cell}×${a.cell}</span>
-          </div>
-          <div class="cmp-stage">
-            <span class="lbl" id="cmp-scale-lbl-${aid}"></span>
-            <canvas width="${a.cell}" height="${a.cell}"></canvas>
-          </div>
-          <div class="cmp-badge-row">
-            <span class="pill gold">身高 ${a.targetH}</span>
-            <span class="pill sky">${a.ratio}</span>
-            <span class="pill">NB3 ${a.nb3Grid[0]}×${a.nb3Grid[1]}</span>
-          </div>
-          <div class="cmp-games">🎮 ${a.games}</div>
-          <div class="cmp-desc">${a.styleNote}</div>
-        `;
+        if (!a) continue;
+        const cv = el('canvas', { width: a.cell, height: a.cell });
+        const gridPill = a.nb3Grid2x4
+          ? `2×4 ${a.nb3Grid2x4[0]}×${a.nb3Grid2x4[1]} (${a.nb3Scale2x4}×)`
+          : `1×4 ${a.nb3Grid[0]}×${a.nb3Grid[1]} (${a.nb3Scale1x4}×)`;
+        const card = el('div', { className: 'cmp-card' }, [
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' } }, [
+            el('b', { style: { fontSize: '13.5px', color: 'var(--gold-soft)' }, text: a.name }),
+            el('span', { className: 'pill', text: `${a.cell}×${a.cell}` }),
+          ]),
+          el('div', { className: 'cmp-stage' }, [
+            el('span', { className: 'lbl', id: `cmp-scale-lbl-${aid}` }),
+            cv,
+          ]),
+          el('div', { className: 'cmp-badge-row' }, [
+            el('span', { className: 'pill gold', text: `身高 ${a.targetH}` }),
+            el('span', { className: 'pill sky', text: `${a.ratio} · y=${a.footY}` }),
+            el('span', { className: 'pill', text: gridPill }),
+          ]),
+          el('div', { className: 'cmp-games', text: `🎮 ${ARCH_GENRE_NOTE[aid] || a.enName}` }),
+          el('div', { className: 'cmp-desc', text: a.styleNote }),
+        ]);
         cmpGridEl.appendChild(card);
-        cmpCtxs[aid] = card.querySelector('canvas').getContext('2d');
+        cmpCtxs[aid] = cv.getContext('2d');
       }
       applyCompareCanvasSizes();
     }
 
     function applyCompareCanvasSizes() {
+      if (!catalog) return;
       for (const aid of ARCH_ORDER) {
         const a = catalog.archetypes[aid];
         const cv = cmpCtxs[aid]?.canvas;
-        if (!cv) continue;
-        // Strict integer pixel scaling ONLY (eliminates uneven mixel outlines!)
-        const z = st.cmpTrueScale ? 2 : INT_NORM_ZOOM[aid];
+        if (!a || !cv) continue;
+        const z = st.cmpTrueScale ? 2 : (CMP_NORM_ZOOM[aid] || 2);
         const disp = a.cell * z;
         cv.style.width = `${disp}px`;
         cv.style.height = `${disp}px`;
         const lbl = document.getElementById(`cmp-scale-lbl-${aid}`);
-        if (lbl) lbl.textContent = st.cmpTrueScale ? `统一整数 2× (${disp}px 格)` : `纯整数等高 (${z}× · 零混像素)`;
+        if (lbl) lbl.textContent = st.cmpTrueScale ? `统一整数 2× (${disp}px格)` : `纯整数等高 (${z}× · ${disp}px)`;
       }
     }
 
     function buildActionsView() {
-      actGridEl.innerHTML = '';
-      actCtxs.length = 0;
-      const scopeName = { none: '无道具（防双道具冲突）', handheld: '手持小道具（安全）' };
-      actionsCatalog.actions.forEach((act, idx) => {
-        const card = document.createElement('div');
-        card.className = 'act-card' + (idx === st.actSelectedIdx ? ' active' : '');
-        card.innerHTML = `
-          <div class="act-canvas-box">
-            <span class="lbl">${act.dirs === 4 ? '真4向' : '2向'}</span>
-            <canvas width="64" height="64" style="width:112px;height:112px"></canvas>
-          </div>
-          <div class="act-title">${act.label}</div>
-          <div class="act-sub">
-            <span>${act.enLabel}</span>
-          </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            <span class="pill ${act.dirs === 4 ? '' : 'sky'}">${act.dirs === 4 ? 'SE/SW/NE/NW' : 'SE/SW'}</span>
-            <span class="pill gold">${act.propScope === 'none' ? '无内置道具' : '手持道具'}</span>
-          </div>
-        `;
+      actGridEl.replaceChildren();
+      actEntries.length = 0;
+      const ac = curActionsCatalog();
+      if (!ac) {
+        actGridEl.appendChild(el('div', { className: 'empty-state', text: '未能加载动作目录 JSON，请确认通过本地 HTTP 服务打开本页面。' }));
+        return;
+      }
+      const cell = ac.cell || (st.actArch === 'oakhaven_96' ? 96 : 64);
+      const z = ACT_ZOOM[st.actArch] || 2;
+      const disp = cell * z; // 128px for studio_64, 192px for oakhaven_96 (strict integer 2x!)
+      actGridEl.classList.toggle('arch-96', cell >= 96);
+
+      const list = filteredActions();
+      if (!list.some(a => a.id === st.actSelectedId) && list.length > 0) {
+        st.actSelectedId = list[0].id;
+      }
+
+      list.forEach(act => {
+        const isRpg = String(act.id).startsWith('rpg_');
+        const cv = el('canvas', {
+          width: cell,
+          height: cell,
+          style: { width: `${disp}px`, height: `${disp}px` },
+        });
+        const card = el('div', {
+          className: 'act-card' + (act.id === st.actSelectedId ? ' active' : ''),
+          dataset: { actid: act.id },
+        }, [
+          el('div', { className: 'act-canvas-box' }, [
+            el('span', { className: 'lbl', text: `${act.dirs === 4 ? '真4向' : '2向'} · ${z}× (${disp}px)` }),
+            cv,
+          ]),
+          el('div', { className: 'act-title', text: act.label }),
+          el('div', { className: 'act-sub' }, [
+            el('span', { text: act.enLabel }),
+          ]),
+          el('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } }, [
+            el('span', { className: `pill ${isRpg ? 'rose' : ''}`, text: isRpg ? 'RPG 专属' : '通用日常' }),
+            el('span', { className: `pill ${act.dirs === 4 ? '' : 'sky'}`, text: act.dirs === 4 ? 'SE/SW/NE/NW' : 'SE/SW' }),
+            el('span', { className: 'pill gold', text: act.propScope === 'none' ? '无内置道具' : '手持道具' }),
+          ]),
+        ]);
         card.addEventListener('click', () => {
-          st.actSelectedIdx = idx;
-          actGridEl.querySelectorAll('.act-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+          st.actSelectedId = act.id;
+          actGridEl.querySelectorAll('.act-card').forEach(c => c.classList.toggle('active', c.dataset.actid === act.id));
           syncActionPanel();
         });
         actGridEl.appendChild(card);
-        actCtxs.push(card.querySelector('canvas').getContext('2d'));
+        actEntries.push({ act, cell, ctx: cv.getContext('2d') });
       });
       syncActionPanel();
+      if (!rafId) renderCurrentView(0);
     }
 
     function syncActionPanel() {
-      const act = actionsCatalog.actions[st.actSelectedIdx];
+      const ac = curActionsCatalog();
+      if (!ac) return;
+      const act = ac.actions.find(a => a.id === st.actSelectedId) || ac.actions[0];
       if (!act) return;
       const useNE = act.dirs === 4 && st.actDir >= 2 && act.ref2CardNE;
-      const cardPath = useNE ? act.ref2CardNE : act.ref2CardSE;
+      const cardRel = useNE ? act.ref2CardNE : act.ref2CardSE;
+      const [gw, gh] = ac.nb3Grid || [160, 90];
+      const [cw, ch] = ac.nb3CardSize1x4 || [2560, 1440];
+      const sc = ac.nb3Scale1x4 || 16;
+
       document.getElementById('act-panel-title').textContent = `${act.label} (${act.id})`;
-      document.getElementById('act-panel-meta').innerHTML = `
-        <div><b>英文标识：</b>${act.enLabel}</div>
-        <div style="margin-top:4px;"><b>方向规格：</b>${act.dirs === 4 ? '真 4 向（东南/西南正面 + 东北/西北背面，支持长桌对坐）' : '2 向（东南/西南镜像）'}</div>
-        <div style="margin-top:4px;"><b>道具边界：</b>${act.propScope === 'none' ? '纯人体无道具（严防与场景家具重影）' : '轻量化手持物（茶杯/饭碗/点心）'}</div>
-        <div style="margin-top:4px;color:var(--muted);">用法：将下方 ref2 姿卡与任意角色设计参考图 ref1 一起输入 Nano Banana 3，即可零成本批量套用到全镇 NPC！</div>
-      `;
-      document.getElementById('act-ref2-cap').textContent = `${cardPath} (4帧 20× 整数放大)`;
-      document.getElementById('act-ref2-img').src = `../${cardPath}?${VER}`;
+      const metaEl = document.getElementById('act-panel-meta');
+      const propDesc = act.propScope === 'none'
+        ? '纯人体无道具（严防与场景家具重影）'
+        : '轻量化手持物（茶杯/饭碗/点心/铁锤/鹅毛笔与药瓶，严禁画桌椅铁砧）';
+      metaEl.replaceChildren(
+        el('div', null, [el('b', { text: '英文标识：' }), act.enLabel]),
+        el('div', { style: { marginTop: '4px' } }, [
+          el('b', { text: '体型与网格：' }),
+          `${ac.baseArchetype} (${ac.cell}×${ac.cell}) · ${gw}×${gh} (${sc}× 整数 → ${cw}×${ch})`,
+        ]),
+        el('div', { style: { marginTop: '4px' } }, [
+          el('b', { text: '方向与分类：' }),
+          `${act.dirs === 4 ? '真 4 向（SE/SW 正面 + NE/NW 背面）' : '2 向（SE/SW 镜像）'} · cat=${act.cat} · heightMode=${act.heightMode}`,
+        ]),
+        el('div', { style: { marginTop: '4px' } }, [el('b', { text: '道具边界：' }), propDesc]),
+        el('div', { style: { marginTop: '4px', color: 'var(--muted)' }, text: '用法：将下方 ref2 姿卡与角色设定图 ref1 输入 Nano Banana 3 (16:9 2K)，提取后用 pcc assemble --perspective action2/action4 自动合图并写入 CharacterDef.customClips！' }),
+      );
+      document.getElementById('act-ref2-hdr').textContent = `📐 NB3 ${sc}× 整数直出 ref2 姿卡 (${gw}×${gh})`;
+      document.getElementById('act-ref2-cap').textContent = `${normalizeDisplayPath(cardRel)} (4帧 · ${cw}×${ch} · ${sc}× 整数放大)`;
+      document.getElementById('act-ref2-img').src = `${resolveRepoPath(cardRel)}?${VER}`;
     }
 
     function buildSamplesWall() {
-      smpGridEl.innerHTML = '';
-      const LEAK_TXT = { chibi_32: '0.00%', cozy_48: '0.78%', studio_64: '0.05%', heroic_128: '0.29%' };
-      for (const aid of ARCH_ORDER) {
+      smpGridEl.replaceChildren();
+      if (!catalog || !sampleMeta) {
+        smpGridEl.appendChild(el('div', { className: 'empty-state', text: '可选样片目录 samples/modern_boy/SAMPLE_META.json 不可用。' }));
+        return;
+      }
+      for (const aid of LEGACY_4_ARCH) {
         const a = catalog.archetypes[aid];
-        const card = document.createElement('div');
-        card.className = 'cmp-card';
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <b style="font-size:14px;color:var(--gold-soft);">${a.name}</b>
-            <span class="pill">${a.cell}×${a.cell}</span>
-          </div>
-          <div class="cmp-stage" style="gap:4px;">
-            <span class="lbl" id="smp-scale-lbl-${aid}"></span>
-            <canvas class="smp-man" width="${a.cell}" height="${a.cell}"></canvas>
-            <canvas class="smp-chr" width="${a.cell}" height="${a.cell}"></canvas>
-          </div>
-          <div class="cmp-badge-row">
-            <span class="pill gold">${a.ratio}</span>
-            <span class="pill sky">身高 ${a.targetH}</span>
-            <span class="pill">泄漏 ${LEAK_TXT[aid]}</span>
-          </div>
-          <div class="cmp-games">🎮 ${a.games}</div>
-          <div class="cmp-desc">${a.styleNote}</div>
-        `;
+        const sm = sampleMeta.archetypes?.[aid];
+        if (!a || !sm) continue;
+        const leakVal = typeof sm.h1LeakPct === 'number' ? `${sm.h1LeakPct.toFixed(2)}%` : '—';
+        const cvMan = el('canvas', { className: 'smp-man', width: a.cell, height: a.cell });
+        const cvChr = el('canvas', { className: 'smp-chr', width: a.cell, height: a.cell });
+        const card = el('div', { className: 'cmp-card' }, [
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' } }, [
+            el('b', { style: { fontSize: '14px', color: 'var(--gold-soft)' }, text: a.name }),
+            el('span', { className: 'pill', text: `${a.cell}×${a.cell}` }),
+          ]),
+          el('div', { className: 'cmp-stage', style: { gap: '4px' } }, [
+            el('span', { className: 'lbl', id: `smp-scale-lbl-${aid}` }),
+            cvMan,
+            cvChr,
+          ]),
+          el('div', { className: 'cmp-badge-row' }, [
+            el('span', { className: 'pill gold', text: a.ratio }),
+            el('span', { className: 'pill sky', text: `样片 footY=${sm.footY ?? a.footY}` }),
+            el('span', { className: 'pill', text: `泄漏 ${leakVal}` }),
+          ]),
+          el('div', { className: 'cmp-games', text: `🎮 ${ARCH_GENRE_NOTE[aid] || a.enName}` }),
+          el('div', { className: 'cmp-desc', text: a.styleNote }),
+        ]);
         smpGridEl.appendChild(card);
-        smpCtxs[aid] = {
-          man: card.querySelector('.smp-man').getContext('2d'),
-          chr: card.querySelector('.smp-chr').getContext('2d'),
-        };
+        smpCtxs[aid] = { man: cvMan.getContext('2d'), chr: cvChr.getContext('2d') };
       }
       applySampleCanvasSizes();
     }
 
     function applySampleCanvasSizes() {
-      for (const aid of ARCH_ORDER) {
+      if (!catalog) return;
+      for (const aid of LEGACY_4_ARCH) {
         const a = catalog.archetypes[aid];
         const pair = smpCtxs[aid];
-        if (!pair) continue;
+        if (!a || !pair) continue;
         const showMan = st.smpPairMode && !st.smpTrueScale;
         pair.man.canvas.style.display = showMan ? 'block' : 'none';
-        const z = st.smpTrueScale ? 2 : (showMan ? SMP_PAIR_ZOOM[aid] : INT_NORM_ZOOM[aid]);
+        const z = st.smpTrueScale ? 2 : (showMan ? SMP_PAIR_ZOOM[aid] : SMP_NORM_ZOOM[aid]);
         const disp = a.cell * z;
         pair.man.canvas.style.width = `${disp}px`;
         pair.man.canvas.style.height = `${disp}px`;
@@ -992,53 +1332,61 @@
     }
 
     function buildStylesWall() {
-      stylesGridEl.innerHTML = '';
+      stylesGridEl.replaceChildren();
       styleCharCtxs.length = 0;
+      if (!catalog || !stylesMeta) {
+        stylesGridEl.appendChild(el('div', { className: 'empty-state', text: '可选跨画风样片目录 samples/styles/STYLES_META.json 不可用。' }));
+        return;
+      }
 
-      // Column 1: Shared CC0 studio_64 Mannequin driving all 3 styles!
-      const manCard = document.createElement('div');
-      manCard.className = 'cmp-card';
-      manCard.style.borderColor = 'rgba(240, 192, 109, 0.45)';
-      manCard.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <b style="font-size:14px;color:var(--gold);">🦴 共用 CC0 白模骨架</b>
-          <span class="pill gold">64×64</span>
-        </div>
-        <div class="cmp-stage">
-          <span class="lbl" id="sty-lbl-man">驱动源 · studio_64</span>
-          <canvas width="64" height="64"></canvas>
-        </div>
-        <div class="cmp-badge-row">
-          <span class="pill">~2.7 头身</span>
-          <span class="pill sky">128×72 网格</span>
-        </div>
-        <div class="cmp-games">⚡ 右侧 3 套截然不同画风全部由它一键驱动！</div>
-        <div class="cmp-desc">同一个骨架、同一套 8 帧步态与 4 阶肢体分色，证明画风与精致度完全可自由切换。</div>
-      `;
+      const s64 = catalog.archetypes.studio_64;
+      const manCv = el('canvas', { width: 64, height: 64 });
+      const manCard = el('div', { className: 'cmp-card', style: { borderColor: 'rgba(240, 192, 109, 0.45)' } }, [
+        el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' } }, [
+          el('b', { style: { fontSize: '14px', color: 'var(--gold)' }, text: '🦴 共用 CC0 白模骨架' }),
+          el('span', { className: 'pill gold', text: '64×64' }),
+        ]),
+        el('div', { className: 'cmp-stage' }, [
+          el('span', { className: 'lbl', id: 'sty-lbl-man', text: '驱动源 · studio_64' }),
+          manCv,
+        ]),
+        el('div', { className: 'cmp-badge-row' }, [
+          el('span', { className: 'pill', text: s64 ? s64.ratio : '~2.7 头身' }),
+          el('span', { className: 'pill sky', text: s64 ? `160×90 / 180×135` : '160×90 网格' }),
+        ]),
+        el('div', { className: 'cmp-games', text: '⚡ 右侧 3 套截然不同画风全部由同一套白模驱动' }),
+        el('div', { className: 'cmp-desc', text: '同一套 8 帧步态与 4 阶肢体分色，证明画风与配色可完全解耦自由切换。' }),
+      ]);
       stylesGridEl.appendChild(manCard);
-      styleManCtx = manCard.querySelector('canvas').getContext('2d');
+      styleManCtx = manCv.getContext('2d');
 
-      // Columns 2..4: Japanese Urban, Chinese Wuxia, Western Fantasy!
       stylesMeta.styles.forEach((s, idx) => {
-        const card = document.createElement('div');
-        card.className = 'cmp-card';
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <b style="font-size:14px;color:var(--gold-soft);">${idx + 1}. ${s.name}</b>
-            <span class="pill">泄漏 ${s.leakPct.toFixed(2)}%</span>
-          </div>
-          <div class="cmp-stage">
-            <span class="lbl">${s.enName}</span>
-            <canvas width="64" height="64"></canvas>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <img src="../${s.ref1}?${VER}" style="width:86px;height:48px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.16);image-rendering:pixelated;flex-shrink:0;" alt="${s.name} ref1" />
-            <div style="font-size:11px;color:#d6c9b6;line-height:1.35;">${s.sub}</div>
-          </div>
-          <div class="cmp-games">🎮 ${s.games}</div>
-        `;
+        const cv = el('canvas', { width: 64, height: 64 });
+        const refImg = el('img', {
+          src: `${resolveRepoPath(s.ref1)}?${VER}`,
+          alt: `${s.name} ref1`,
+          style: {
+            width: '86px', height: '48px', objectFit: 'cover', borderRadius: '6px',
+            border: '1px solid rgba(255,255,255,0.16)', imageRendering: 'pixelated', flexShrink: '0',
+          },
+        });
+        const card = el('div', { className: 'cmp-card' }, [
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' } }, [
+            el('b', { style: { fontSize: '14px', color: 'var(--gold-soft)' }, text: `${idx + 1}. ${s.name}` }),
+            el('span', { className: 'pill', text: `泄漏 ${Number(s.leakPct || 0).toFixed(2)}%` }),
+          ]),
+          el('div', { className: 'cmp-stage' }, [
+            el('span', { className: 'lbl', text: s.enName }),
+            cv,
+          ]),
+          el('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, [
+            refImg,
+            el('div', { style: { fontSize: '11px', color: '#d6c9b6', lineHeight: '1.35' }, text: s.sub }),
+          ]),
+          el('div', { className: 'cmp-games', text: `🎨 ${STYLE_GENRE_NOTE[s.id] || s.enName}` }),
+        ]);
         stylesGridEl.appendChild(card);
-        styleCharCtxs.push({ meta: s, ctx: card.querySelector('canvas').getContext('2d') });
+        styleCharCtxs.push({ meta: s, ctx: cv.getContext('2d') });
       });
       applyStyleCanvasSizes();
     }
@@ -1056,48 +1404,58 @@
     }
 
     function buildMatrixWall() {
-      mtxWrapEl.innerHTML = '';
+      mtxWrapEl.replaceChildren();
       mtxCells.length = 0;
+      if (!catalog || !matrixMeta) {
+        mtxWrapEl.appendChild(el('div', { className: 'empty-state', text: '可选 3×4 矩阵目录 samples/matrix/MATRIX_META.json 不可用。' }));
+        return;
+      }
 
-      const hdr = document.createElement('div');
-      hdr.className = 'mtx-hdr-row';
-      hdr.innerHTML = `<div class="mtx-col-hdr"><div class="t">画风 ╲ 精致度</div><div class="s">3 画风 × 4 档体型</div></div>`;
-      for (const aid of ARCH_ORDER) {
+      const mtxArchs = Array.isArray(matrixMeta.archetypes) ? matrixMeta.archetypes : LEGACY_4_ARCH;
+      const hdr = el('div', { className: 'mtx-hdr-row' }, [
+        el('div', { className: 'mtx-col-hdr' }, [
+          el('div', { className: 't', text: '画风 ╲ 精致度' }),
+          el('div', { className: 's', text: '3 画风 × 4 档体型' }),
+        ]),
+      ]);
+      for (const aid of mtxArchs) {
         const a = catalog.archetypes[aid];
-        const col = document.createElement('div');
-        col.className = 'mtx-col-hdr';
-        col.innerHTML = `<div class="t">${a.name} (${a.cell}×${a.cell})</div><div class="s">${a.ratio} · 身高 ${a.targetH}</div>`;
-        hdr.appendChild(col);
+        if (!a) continue;
+        hdr.appendChild(el('div', { className: 'mtx-col-hdr' }, [
+          el('div', { className: 't', text: `${a.name} (${a.cell}×${a.cell})` }),
+          el('div', { className: 's', text: `${a.ratio} · 身高 ${a.targetH}` }),
+        ]));
       }
       mtxWrapEl.appendChild(hdr);
 
       for (const s of matrixMeta.styles) {
-        const row = document.createElement('div');
-        row.className = 'mtx-row';
-        const rh = document.createElement('div');
-        rh.className = 'mtx-row-hdr';
-        rh.innerHTML = `
-          <div>
-            <div style="font-size:14px;font-weight:800;color:var(--gold-soft);">${s.name}</div>
-            <div style="font-size:11px;color:var(--sky);margin-top:2px;">${s.enName}</div>
-            <div style="font-size:11px;color:#d6c9b6;margin-top:4px;line-height:1.35;">${s.sub}</div>
-          </div>
-          <img src="../${s.ref1}?${VER}" style="width:100%;border-radius:6px;border:1px solid rgba(255,255,255,0.14);image-rendering:pixelated;display:block;" alt="${s.name} ref1" />
-        `;
+        const row = el('div', { className: 'mtx-row' });
+        const rh = el('div', { className: 'mtx-row-hdr' }, [
+          el('div', null, [
+            el('div', { style: { fontSize: '14px', fontWeight: '800', color: 'var(--gold-soft)' }, text: s.name }),
+            el('div', { style: { fontSize: '11px', color: 'var(--sky)', marginTop: '2px' }, text: s.enName }),
+            el('div', { style: { fontSize: '11px', color: '#d6c9b6', marginTop: '4px', lineHeight: '1.35' }, text: s.sub }),
+          ]),
+          el('img', {
+            src: `${resolveRepoPath(s.ref1)}?${VER}`,
+            alt: `${s.name} ref1`,
+            style: { width: '100%', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.14)', imageRendering: 'pixelated', display: 'block' },
+          }),
+        ]);
         row.appendChild(rh);
 
-        for (const aid of ARCH_ORDER) {
+        for (const aid of mtxArchs) {
           const key = `${s.id}_${aid}`;
-          const cm = matrixMeta.cells[key];
-          const div = document.createElement('div');
-          div.className = 'mtx-cell';
-          div.innerHTML = `
-            <span class="lbl" id="mtx-lbl-${key}"></span>
-            <canvas width="${cm.cell}" height="${cm.cell}"></canvas>
-            <span class="mtx-stat">${cm.minH}–${cm.maxH}px · 泄漏 ${cm.leakPct.toFixed(2)}%</span>
-          `;
+          const cm = matrixMeta.cells?.[key];
+          if (!cm) continue;
+          const cv = el('canvas', { width: cm.cell, height: cm.cell });
+          const div = el('div', { className: 'mtx-cell' }, [
+            el('span', { className: 'lbl', id: `mtx-lbl-${key}` }),
+            cv,
+            el('span', { className: 'mtx-stat', text: `${cm.minH}–${cm.maxH}px · 泄漏 ${Number(cm.leakPct || 0).toFixed(2)}%` }),
+          ]);
           row.appendChild(div);
-          mtxCells.push({ key, aid, meta: cm, ctx: div.querySelector('canvas').getContext('2d') });
+          mtxCells.push({ key, aid, meta: cm, ctx: cv.getContext('2d') });
         }
         mtxWrapEl.appendChild(row);
       }
@@ -1106,92 +1464,107 @@
 
     function applyMatrixCanvasSizes() {
       mtxCells.forEach(item => {
-        const z = st.mtxTrueScale ? 2 : MTX_NORM_ZOOM[item.aid];
+        const z = st.mtxTrueScale ? 2 : (MTX_NORM_ZOOM[item.aid] || 2);
         const disp = item.meta.cell * z;
         item.ctx.canvas.style.width = `${disp}px`;
         item.ctx.canvas.style.height = `${disp}px`;
         const lbl = document.getElementById(`mtx-lbl-${item.key}`);
-        if (lbl) lbl.textContent = st.mtxTrueScale ? `统一整数 2×` : `纯整数 ${z}×`;
+        if (lbl) lbl.textContent = st.mtxTrueScale ? '统一整数 2×' : `纯整数 ${z}×`;
       });
     }
 
     function buildTopDownView() {
-      tdRowsEl.innerHTML = '';
+      tdRowsEl.replaceChildren();
       tdCardCtxs.length = 0;
+      if (!tdMeta || !Array.isArray(tdMeta.characters)) {
+        tdRowsEl.appendChild(el('div', { className: 'empty-state', text: '可选 Top-Down 4 向样片目录 samples/topdown4/TOPDOWN4_META.json 不可用。' }));
+        return;
+      }
       const DIR_LBLS = ['↓ 向下 (S)', '→ 向右 (E)', '↑ 向上 (N·背)', '← 向左 (W·镜像)'];
-      const TD_Z = { chibi_32: 4, cozy_48: 3, studio_64: 2 };
+      if (st.tdSelectedIdx >= tdMeta.characters.length) st.tdSelectedIdx = 0;
+
       tdMeta.characters.forEach((ch, idx) => {
-        const card = document.createElement('div');
-        card.className = 'td-char-card' + (idx === st.tdSelectedIdx ? ' active' : '');
-        const z = TD_Z[ch.arch] || 2;
+        const z = TD_CARD_ZOOM[ch.arch] || 2;
         const disp = ch.cell * z;
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <b style="font-size:14px;color:var(--gold-soft);">${ch.name}</b>
-              <span style="font-size:11px;color:var(--muted);margin-left:8px;">🎮 ${ch.games}</span>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <span class="pill">${ch.cell * 8}×${ch.cell * 4} (4向×8帧)</span>
-              <span class="pill gold">泄漏 ${ch.avgLeak.toFixed(2)}%</span>
-              <span class="pill sky">纯整数 ${z}×</span>
-            </div>
-          </div>
-          <div class="td-4grid">
-            ${DIR_LBLS.map((dl, di) => `
-              <div class="td-dcell">
-                <span class="lbl">${dl}</span>
-                <canvas data-d="${di}" width="${ch.cell}" height="${ch.cell}" style="width:${disp}px;height:${disp}px"></canvas>
-              </div>
-            `).join('')}
-          </div>
-        `;
+        const grid4 = el('div', { className: 'td-4grid' });
+        const ctxs = [];
+        DIR_LBLS.forEach((dl, di) => {
+          const cv = el('canvas', {
+            width: ch.cell,
+            height: ch.cell,
+            dataset: { d: di },
+            style: { width: `${disp}px`, height: `${disp}px` },
+          });
+          grid4.appendChild(el('div', { className: 'td-dcell' }, [
+            el('span', { className: 'lbl', text: dl }),
+            cv,
+          ]));
+          ctxs.push(cv.getContext('2d'));
+        });
+
+        const card = el('div', { className: 'td-char-card' + (idx === st.tdSelectedIdx ? ' active' : '') }, [
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } }, [
+            el('div', null, [
+              el('b', { style: { fontSize: '14px', color: 'var(--gold-soft)' }, text: ch.name }),
+              el('span', { style: { fontSize: '11px', color: 'var(--muted)', marginLeft: '8px' }, text: `🎮 ${TD_GENRE_NOTE[ch.arch] || ch.enName}` }),
+            ]),
+            el('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } }, [
+              el('span', { className: 'pill', text: `${ch.cell * 8}×${ch.cell * 4} (4向×8帧)` }),
+              el('span', { className: 'pill gold', text: `泄漏 ${Number(ch.avgLeak || 0).toFixed(2)}%` }),
+              el('span', { className: 'pill sky', text: `纯整数 ${z}×` }),
+            ]),
+          ]),
+          grid4,
+        ]);
         card.addEventListener('click', () => {
           st.tdSelectedIdx = idx;
           tdRowsEl.querySelectorAll('.td-char-card').forEach((c, i) => c.classList.toggle('active', i === idx));
           syncArenaHeader();
+          if (!rafId) renderCurrentView(0);
         });
         tdRowsEl.appendChild(card);
-        const ctxs = Array.from(card.querySelectorAll('canvas')).map(cv => cv.getContext('2d'));
         tdCardCtxs.push({ ch, ctxs });
       });
       syncArenaHeader();
     }
 
     function syncArenaHeader() {
-      const ch = tdMeta.characters[st.tdSelectedIdx];
+      const ch = tdMeta?.characters?.[st.tdSelectedIdx];
       if (!ch) return;
       document.getElementById('td-arena-pill').textContent = `${ch.cell}×${ch.cell}`;
       document.getElementById('td-arena-name').textContent = ch.name;
     }
 
     function drawTopDownArena(dt) {
-      const ch = tdMeta.characters[st.tdSelectedIdx];
+      const ch = tdMeta?.characters?.[st.tdSelectedIdx];
       if (!ch) return;
       const ctx = tdArenaCtx;
       ctx.imageSmoothingEnabled = false;
 
-      // Update position (WASD/Arrows override Auto-Patrol!)
       let vx = 0, vy = 0;
-      if (keysDown['w'] || keysDown['arrowup']) vy -= 1;
-      if (keysDown['s'] || keysDown['arrowdown']) vy += 1;
-      if (keysDown['a'] || keysDown['arrowleft']) vx -= 1;
-      if (keysDown['d'] || keysDown['arrowright']) vx += 1;
+      if (keysDown.w || keysDown.arrowup) vy -= 1;
+      if (keysDown.s || keysDown.arrowdown) vy += 1;
+      if (keysDown.a || keysDown.arrowleft) vx -= 1;
+      if (keysDown.d || keysDown.arrowright) vx += 1;
 
       if (vx !== 0 || vy !== 0) {
-        st.tdAutoPatrol = false;
-        document.getElementById('btn-td-auto').classList.remove('active');
-        document.getElementById('btn-td-auto').textContent = '关（手动 WASD 控制中）';
+        if (st.tdAutoPatrol) {
+          st.tdAutoPatrol = false;
+          const btnAuto = document.getElementById('btn-td-auto');
+          btnAuto.classList.remove('active');
+          btnAuto.textContent = '关（手动 WASD 控制中）';
+        }
         if (Math.abs(vx) >= Math.abs(vy)) arena.dir = vx > 0 ? 1 : 3;
         else arena.dir = vy > 0 ? 0 : 2;
-        const spd = 46;
-        const len = Math.hypot(vx, vy);
-        arena.x = Math.max(24, Math.min(168, arena.x + (vx / len) * spd * dt));
-        arena.y = Math.max(40, Math.min(144, arena.y + (vy / len) * spd * dt));
+        if (dt > 0) {
+          const spd = 46;
+          const len = Math.hypot(vx, vy);
+          arena.x = Math.max(24, Math.min(168, arena.x + (vx / len) * spd * dt));
+          arena.y = Math.max(40, Math.min(144, arena.y + (vy / len) * spd * dt));
+        }
         arena.moving = true;
       } else if (st.tdAutoPatrol && st.playing) {
-        // Walk a neat square path around the stone courtyard so all 4 directions (E -> S -> W -> N) play cleanly!
-        arena.patrolT = (arena.patrolT + dt * st.speed) % 8.0;
+        if (dt > 0) arena.patrolT = (arena.patrolT + dt * st.speed) % 8.0;
         const seg = Math.floor(arena.patrolT / 2.0);
         const u = (arena.patrolT % 2.0) / 2.0;
         const x0 = 56, x1 = 136, y0 = 62, y1 = 122;
@@ -1204,17 +1577,17 @@
         arena.moving = false;
       }
 
-      if (arena.moving) {
+      if (arena.moving && dt > 0) {
         arena.t += dt;
-        if (arena.t >= 0.095 / st.speed) {
-          arena.t -= 0.095 / st.speed;
+        const stepDur = 0.105 / st.speed;
+        if (arena.t >= stepDur) {
+          arena.t %= stepDur;
           arena.frame = (arena.frame + 1) % 8;
         }
-      } else {
-        arena.frame = 2; // clean passing/resting frame when idle
+      } else if (!arena.moving) {
+        arena.frame = 2;
       }
 
-      // Draw crisp retro pixel-art grass & stone courtyard tilemap (16x16 tiles in 192x160)
       for (let ty = 0; ty < 10; ty++) {
         for (let tx = 0; tx < 12; tx++) {
           const isPath = (tx >= 2 && tx <= 9 && (ty === 3 || ty === 7)) || (ty >= 3 && ty <= 7 && (tx === 2 || tx === 9));
@@ -1236,7 +1609,6 @@
           }
         }
       }
-      // Cute center flowerbed / fountain square
       ctx.fillStyle = '#8f7d65';
       ctx.fillRect(76, 74, 40, 24);
       ctx.fillStyle = '#6bb4cf';
@@ -1245,13 +1617,12 @@
       ctx.fillRect(84, 81, 8, 2);
       ctx.fillRect(96, 87, 10, 2);
 
-      // Ground shadow + player sprite anchored cleanly at (arena.x, arena.y)!
       const cell = ch.cell;
       const footY = ch.footY;
       const sw = Math.round(cell * 0.30);
       ctx.fillStyle = 'rgba(20, 28, 16, 0.34)';
       ctx.fillRect(Math.round(arena.x - sw / 2), Math.round(arena.y - 1), sw, 3);
-      const im = getActionImg(ch.sheet);
+      const im = getAssetImg(ch.sheet);
       if (im && im.complete && im.naturalWidth > 0) {
         const dx = Math.round(arena.x - cell / 2);
         const dy = Math.round(arena.y - footY);
@@ -1259,43 +1630,91 @@
       }
     }
 
-    // Wire UI Events
-    function syncTopControlsVisibility() {
-      const hideLoc = st.view === 'starters' || st.view === 'actions' || st.view === 'samples' || st.view === 'styles' || st.view === 'matrix' || st.view === 'topdown4';
-      document.getElementById('persp-group').classList.toggle('hidden', hideLoc);
-      document.getElementById('cycle-group').classList.toggle('hidden', hideLoc);
+    function buildCleanRestylePrompt(item) {
+      const arch = item.archetype;
+      if (arch === 'chibi_32') {
+        return 'Keep the EXACT 32x32 ultra-cute ~1.8-head chibi pixel craft, chunky 1px dark outline, and clean 1x2 dot eyes (NO sclera, NO mouth) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow.';
+      }
+      if (arch === 'cozy_48') {
+        return 'Keep the EXACT 48x48 ~2.2-head cozy life-sim RPG pixel craft, warm dark closed outline, 3-tone flat shading, and clean 1x2 vertical eyes (NO cartoon mouth) from Image 1. Redesign into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow.';
+      }
+      if (arch === 'studio_64') {
+        return 'Keep the EXACT lush 56-59px tall studio-grade pixel craftsmanship on an exact 64x64 virtual grid (~2.7-head, head ~18px wide), soft colored 1px closed outline, silky layered hair highlights, rich 4-tone shading, and expressive 2x3 jewel anime eyes with a crisp 1px white specular catchlight (ZERO cartoon mouth, NEVER simplify to 1x2 dot eyes) from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow.';
+      }
+      return 'Keep the EXACT 128x128 (~3.7-head, ~86px tall) tall tactical HD pixel craftsmanship, crisp anime eyes, smooth armor/cloth folds, and clean 1px outline from Image 1. Redesign the character into: <YOUR CHARACTER>. Solid #FF00FF magenta background, zero shadow.';
+    }
+
+    function buildStarterStampPrompt(item) {
+      const a = catalog?.archetypes?.[item.archetype];
+      const has2x4 = Boolean(a && a.nb3Grid2x4);
+      if (has2x4) {
+        const [gw, gh] = a.nb3Grid2x4;
+        const isoCard = `mannequins/${item.archetype}/iso8/cards/ref2_walk_SE_2x4.png`;
+        return [
+          `Image 1 = your locked ref1 (restyled from ${item.nb3Card})`,
+          `Image 2 = ${isoCard} (4:3, 2K — Single-Shot 2x4 all 8 frames!)`,
+          '',
+          `Dress ALL 8 greyscale mannequin poses in Image 2 (2 rows x 4 columns: Top F1-F4, Bottom F5-F8 opposite stride) as the exact character from Image 1.`,
+          `Match Image 2's exact ${gw}x${gh} virtual pixel grid (${a.nb3Scale2x4}x integer blocks), flat #FF00FF background, natural living-spine 1-2px bob, grounded feet, zero blur, zero ground shadow.`,
+        ].join('\n');
+      }
+      const [gw, gh] = a?.nb3Grid || [256, 144];
+      const h0Card = `mannequins/${item.archetype}/iso8/cards/ref2_walk_SE_h0.png`;
+      return [
+        `Image 1 = your locked ref1 (restyled from ${item.nb3Card})`,
+        `Image 2 = ${h0Card} (16:9, 2K — 1x4 split h0 F1-F4; then pass h0 + ref2_walk_SE_h1.png for F5-F8)`,
+        '',
+        `Dress the 4-frame greyscale mannequin strip in Image 2 as the exact character from Image 1 on an exact ${gw}x${gh} virtual pixel grid (${a?.nb3Scale1x4 || 10}x integer blocks). Flat #FF00FF background, zero blur, zero ground shadow.`,
+      ].join('\n');
     }
 
     function buildStartersView() {
       const listEl = document.getElementById('starters-list');
-      listEl.innerHTML = '';
+      listEl.replaceChildren();
+      if (!startersCatalog || !Array.isArray(startersCatalog.starters)) {
+        listEl.appendChild(el('div', { className: 'empty-state', text: '可选母版目录 starters/STARTER_CATALOG.json 不可用。' }));
+        return;
+      }
+
       const archMeta = {
-        chibi_32:   { title: '① 32×32 超萌 Q 版 (Pokémon / 缩小帽)', zoom: 5, featured: false },
-        cozy_48:    { title: '② 48×48 暖系生活 RPG (星露谷 / Eastward)', zoom: 4, featured: false },
-        studio_64:  { title: '③ 64×64 精致标杆档 (主推 · 对标《青云仙镇》顶配工艺)', zoom: 3, featured: true },
-        heroic_128: { title: '④ 128×128 高清战棋/动作 (火纹 / 八方旅人HD)', zoom: 2, featured: false },
+        chibi_32:   { title: '① 32×32 超萌 Q 版 (16-bit 萌系 RPG · 2×4 20×)', zoom: 5, featured: false },
+        cozy_48:    { title: '② 48×48 暖系生活 RPG (小镇模拟 · 2×4 16×)', zoom: 4, featured: false },
+        studio_64:  { title: '③ 64×64 精致全能主推档 (56–59px · 2×4 12×)', zoom: 3, featured: true },
+        heroic_128: { title: '④ 128×128 高清战棋/动作 (3.7 头身 · 1×4 10×)', zoom: 2, featured: false },
       };
+
       const allStarters = startersCatalog.starters;
-      for (const aid of ARCH_ORDER) {
+      if (selectedStarterIdx >= allStarters.length) selectedStarterIdx = 0;
+
+      for (const aid of LEGACY_4_ARCH) {
         const am = archMeta[aid];
-        const grp = document.createElement('div');
-        grp.className = 'st-arch-group' + (am.featured ? ' featured' : '');
-        grp.innerHTML = `<div class="st-arch-hdr"><b style="color:${am.featured ? 'var(--gold)' : 'var(--gold-soft)'};font-size:13.5px;">${am.title}</b><span class="pill ${am.featured ? 'gold' : 'sky'}">整数 ${am.zoom}× 无损预览</span></div><div class="st-cards-3"></div>`;
-        const grid = grp.querySelector('.st-cards-3');
+        const grid = el('div', { className: 'st-cards-3' });
+        const grp = el('div', { className: 'st-arch-group' + (am.featured ? ' featured' : '') }, [
+          el('div', { className: 'st-arch-hdr' }, [
+            el('b', { style: { color: am.featured ? 'var(--gold)' : 'var(--gold-soft)', fontSize: '13.5px' }, text: am.title }),
+            el('span', { className: `pill ${am.featured ? 'gold' : 'sky'}`, text: `整数 ${am.zoom}× 无损预览` }),
+          ]),
+          grid,
+        ]);
+
         allStarters.forEach((item, idx) => {
           if (item.archetype !== aid) return;
-          const card = document.createElement('div');
-          card.className = 'st-card' + (idx === selectedStarterIdx ? ' active' : '');
-          card.dataset.sidx = idx;
           const sz = item.cell * am.zoom;
-          card.innerHTML = `
-            <div class="st-stage">
-              <span class="lbl">${item.actualH}px · 漏色 ${item.leakPct.toFixed(2)}%</span>
-              <img src="../${item.sprite}?${VER}" style="width:${sz}px;height:${sz}px;image-rendering:pixelated;" alt="${item.zhName}" />
-            </div>
-            <div style="font-size:12.5px;font-weight:700;color:var(--gold-soft);">${item.zhName}</div>
-            <div style="font-size:10.5px;color:var(--muted);">${item.enName}</div>
-          `;
+          const card = el('div', {
+            className: 'st-card' + (idx === selectedStarterIdx ? ' active' : ''),
+            dataset: { sidx: idx },
+          }, [
+            el('div', { className: 'st-stage' }, [
+              el('span', { className: 'lbl', text: `${item.actualH}px · 漏色 ${Number(item.leakPct || 0).toFixed(2)}%` }),
+              el('img', {
+                src: `${resolveRepoPath(item.sprite)}?${VER}`,
+                alt: item.zhName,
+                style: { width: `${sz}px`, height: `${sz}px`, imageRendering: 'pixelated' },
+              }),
+            ]),
+            el('div', { style: { fontSize: '12.5px', fontWeight: '700', color: 'var(--gold-soft)' }, text: item.zhName }),
+            el('div', { style: { fontSize: '10.5px', color: 'var(--muted)' }, text: item.enName }),
+          ]);
           card.addEventListener('click', () => {
             selectedStarterIdx = idx;
             document.querySelectorAll('.st-card').forEach(c => c.classList.toggle('active', parseInt(c.dataset.sidx, 10) === idx));
@@ -1305,55 +1724,300 @@
         });
         listEl.appendChild(grp);
       }
+
+      // v2.0 oakhaven_96 quick-jump card so all 5 archetypes are surfaced upfront
+      const oakBtnInsp = el('button', { text: '🧭 在单体型精检查看 oakhaven_96', style: { padding: '4px 10px', fontSize: '11.5px' } });
+      oakBtnInsp.addEventListener('click', () => {
+        st.arch = 'oakhaven_96';
+        st.cardMode = '2x4';
+        document.querySelectorAll('.arch-card').forEach(c => c.classList.toggle('active', c.dataset.arch === 'oakhaven_96'));
+        syncInspectorMeta();
+        switchView('inspector');
+      });
+      const oakBtnAct = el('button', { text: '🎭 查看 oakhaven_96 17套动作', style: { padding: '4px 10px', fontSize: '11.5px' } });
+      oakBtnAct.addEventListener('click', () => {
+        st.actArch = 'oakhaven_96';
+        document.querySelectorAll('[data-actarch]').forEach(x => x.classList.toggle('active', x.dataset.actarch === 'oakhaven_96'));
+        buildActionsView();
+        switchView('actions');
+      });
+      listEl.appendChild(el('div', { className: 'st-arch-group', style: { borderColor: 'rgba(111, 211, 158, 0.45)' } }, [
+        el('div', { className: 'st-arch-hdr' }, [
+          el('b', { style: { color: 'var(--mint)', fontSize: '13.5px' }, text: '⑤ v2.0 新增 · oakhaven_96 (96×96 HiDPI · footY=87 · #3B2D36 暖紫炭描边)' }),
+          el('span', { className: 'pill', text: '2×4 240×180 (10× 整数)' }),
+        ]),
+        el('div', { style: { fontSize: '11.5px', color: '#d8ccb8', lineHeight: '1.55', marginBottom: '8px' }, text: '专为 128×64 等距地砖与 104px 建筑门洞打造的 3.0 头身 HiDPI 白模：可选任意 studio_64 / heroic_128 母版换装为 ref1，再直接套用 mannequins/oakhaven_96/iso8/cards/ref2_walk_<DIR>_2x4.png + --outline-hex 3B2D36 --palette-lock oakhaven 提取！' }),
+        el('div', { className: 'group' }, [oakBtnInsp, oakBtnAct]),
+      ]));
+
       syncStarterPanel();
     }
 
     function syncStarterPanel() {
-      const item = startersCatalog.starters[selectedStarterIdx];
+      const item = startersCatalog?.starters?.[selectedStarterIdx];
       if (!item) return;
+      const a = catalog?.archetypes?.[item.archetype];
+      const has2x4 = Boolean(a && a.nb3Grid2x4);
+      const isoCard = has2x4
+        ? `mannequins/${item.archetype}/iso8/cards/ref2_walk_SE_2x4.png`
+        : `mannequins/${item.archetype}/iso8/cards/ref2_walk_SE_h0.png (+ _h1.png)`;
+      const tdCard = has2x4
+        ? `mannequins/${item.archetype}/topdown4/cards/ref2_walk_S_2x4.png`
+        : `mannequins/${item.archetype}/topdown4/cards/ref2_walk_S_h0.png (+ _h1.png)`;
+
       document.getElementById('st-sel-name').textContent = item.zhName;
       document.getElementById('st-sel-pill').textContent = `${item.cell}×${item.cell}`;
-      document.getElementById('st-sel-meta').textContent = `实测身高 ${item.actualH}px · 混像素漏色 ${item.leakPct.toFixed(2)}% · 点击下方按钮一键复制 NB3 换人设 Prompt`;
-      document.getElementById('st-sel-card').src = `../${item.nb3Card}?${VER}`;
-      document.getElementById('st-sel-paths').innerHTML = `<b>母版卡:</b> ${item.nb3Card}<br><b>8向白模:</b> ${item.iso8WalkRef2H0}<br><b>4向白模:</b> ${item.topdown4WalkRef2H0}`;
-      document.getElementById('st-sel-prompt').value = item.restylePrompt;
+      document.getElementById('st-sel-meta').textContent =
+        `实测身高 ${item.actualH}px · 混像素漏色 ${Number(item.leakPct || 0).toFixed(2)}% · ${has2x4 ? '支持 4:3 单次 2×4 全8帧' : '16:9 1×4 h0+h1 分拆模式'}`;
+      document.getElementById('st-sel-card').src = `${resolveRepoPath(item.nb3Card)}?${VER}`;
+
+      const pathsEl = document.getElementById('st-sel-paths');
+      pathsEl.replaceChildren(
+        el('div', null, [el('b', { text: '母版卡 (ref1 源): ' }), item.nb3Card]),
+        el('div', { style: { marginTop: '3px' } }, [el('b', { text: has2x4 ? '8向 2×4 白模 ⭐: ' : '8向 1×4 白模: ' }), isoCard]),
+        el('div', { style: { marginTop: '3px' } }, [el('b', { text: has2x4 ? '4向 2×4 白模 ⭐: ' : '4向 1×4 白模: ' }), tdCard]),
+      );
+
+      document.getElementById('btn-st-tab-restyle').classList.toggle('active', st.starterPromptTab === 'restyle');
+      document.getElementById('btn-st-tab-stamp').classList.toggle('active', st.starterPromptTab === 'stamp');
+      document.getElementById('st-sel-prompt').value =
+        st.starterPromptTab === 'stamp' ? buildStarterStampPrompt(item) : buildCleanRestylePrompt(item);
     }
 
-    document.getElementById('btn-copy-st-prompt').addEventListener('click', e => {
-      const txt = document.getElementById('st-sel-prompt').value;
-      navigator.clipboard?.writeText(txt);
+    async function copyTextSafe(txt) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          return true;
+        } catch (_) {
+          // Fall back to execCommand below
+        }
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function syncTopControlsVisibility() {
+      const hideLoc = st.view === 'starters' || st.view === 'actions' || st.view === 'samples' || st.view === 'styles' || st.view === 'matrix' || st.view === 'topdown4';
+      document.getElementById('persp-group').classList.toggle('hidden', hideLoc);
+      document.getElementById('cycle-group').classList.toggle('hidden', hideLoc);
+    }
+
+    function switchView(targetView) {
+      if (st.view === 'topdown4' && targetView !== 'topdown4') clearKeysDown();
+      st.view = targetView;
+      document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === targetView));
+      const allViews = ['starters', 'topdown4', 'matrix', 'styles', 'samples', 'inspector', 'compare', 'actions'];
+      allViews.forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', st.view !== v));
+      syncTopControlsVisibility();
+      if (st.view !== 'starters') renderCurrentView(0);
+      ensureRaf();
+    }
+
+    function renderCurrentView(dt) {
+      if (st.view === 'topdown4') {
+        tdCardCtxs.forEach(({ ch, ctxs }) => {
+          const cell = ch.cell;
+          const footY = ch.footY;
+          const im = getAssetImg(ch.sheet);
+          ctxs.forEach((ctx, dirRow) => {
+            ctx.clearRect(0, 0, cell, cell);
+            ctx.imageSmoothingEnabled = false;
+            drawGuidesAndShadow(ctx, cell, footY, true);
+            if (im && im.complete && im.naturalWidth > 0) {
+              ctx.drawImage(im, (st.walkFrame % 8) * cell, dirRow * cell, cell, cell, 0, 0, cell, cell);
+            }
+          });
+        });
+        drawTopDownArena(dt);
+      } else if (st.view === 'matrix') {
+        mtxCells.forEach(item => {
+          const cell = item.meta.cell;
+          const footY = item.meta.footY;
+          const ctx = item.ctx;
+          ctx.clearRect(0, 0, cell, cell);
+          ctx.imageSmoothingEnabled = false;
+          drawGuidesAndShadow(ctx, cell, footY, true);
+          const im = getAssetImg(item.meta.strip8);
+          if (im && im.complete && im.naturalWidth > 0) {
+            ctx.drawImage(im, (st.walkFrame % 8) * cell, 0, cell, cell, 0, 0, cell, cell);
+          }
+        });
+      } else if (st.view === 'styles') {
+        if (styleManCtx) drawMannequinCell(styleManCtx, 'studio_64', 'iso8', 'walk', 1, st.walkFrame, true);
+        const fallbackFootY = catalog?.archetypes?.studio_64?.footY ?? 58;
+        styleCharCtxs.forEach(item => {
+          const ctx = item.ctx;
+          const footY = item.meta.footY ?? fallbackFootY;
+          ctx.clearRect(0, 0, 64, 64);
+          ctx.imageSmoothingEnabled = false;
+          drawGuidesAndShadow(ctx, 64, footY, true);
+          const im = getAssetImg(item.meta.strip8);
+          if (im && im.complete && im.naturalWidth > 0) {
+            ctx.drawImage(im, (st.walkFrame % 8) * 64, 0, 64, 64, 0, 0, 64, 64);
+          }
+        });
+      } else if (st.view === 'samples') {
+        if (!catalog || !sampleMeta) return;
+        for (const aid of LEGACY_4_ARCH) {
+          const pair = smpCtxs[aid];
+          const a = catalog.archetypes[aid];
+          const sm = sampleMeta.archetypes?.[aid];
+          if (!pair || !a || !sm) continue;
+          drawMannequinCell(pair.man, aid, 'iso8', 'walk', 1, st.walkFrame, true);
+          const cell = a.cell;
+          const ctx = pair.chr;
+          ctx.clearRect(0, 0, cell, cell);
+          ctx.imageSmoothingEnabled = false;
+          // Read sample-specific footY first so legacy studio_64 samples sit cleanly on y=51!
+          const footY = sm.footY ?? a.footY;
+          drawGuidesAndShadow(ctx, cell, footY, true);
+          const im = getAssetImg(sm.strip8);
+          if (im && im.complete && im.naturalWidth > 0) {
+            ctx.drawImage(im, (st.walkFrame % 8) * cell, 0, cell, cell, 0, 0, cell, cell);
+          }
+        }
+      } else if (st.view === 'inspector') {
+        if (!catalog) return;
+        const previewRow = st.persp === 'iso8' ? 1 : 0;
+        for (const aid of ARCH_ORDER) {
+          if (thumbCtxs[aid]) drawMannequinCell(thumbCtxs[aid], aid, st.persp, st.kind, previewRow, st.frame, false);
+        }
+        for (const d of curDirs()) {
+          if (dirCtxs[d.row]) drawMannequinCell(dirCtxs[d.row].ctx, st.arch, st.persp, st.kind, d.row, st.frame, true);
+        }
+        if (centerCtx) drawMannequinCell(centerCtx, st.arch, st.persp, st.kind, st.focusRow, st.frame, true);
+        for (let f = 0; f < stripCells.length; f++) {
+          stripCells[f].el.classList.toggle('cur', f === st.frame);
+          drawMannequinCell(stripCells[f].ctx, st.arch, st.persp, st.kind, st.focusRow, f, true);
+        }
+      } else if (st.view === 'compare') {
+        if (!catalog) return;
+        for (const aid of ARCH_ORDER) {
+          if (cmpCtxs[aid]) drawMannequinCell(cmpCtxs[aid], aid, st.persp, st.kind, st.cmpDirRow, st.frame, true);
+        }
+      } else if (st.view === 'actions') {
+        const footY = catalog?.archetypes?.[st.actArch]?.footY ?? (st.actArch === 'oakhaven_96' ? 87 : 58);
+        actEntries.forEach(({ act, cell, ctx }) => {
+          ctx.clearRect(0, 0, cell, cell);
+          ctx.imageSmoothingEnabled = false;
+          if (st.showGuides) {
+            ctx.fillStyle = 'rgba(70, 130, 210, 0.22)';
+            ctx.fillRect(Math.floor(cell / 2), 2, 1, cell - 4);
+            ctx.fillStyle = 'rgba(215, 72, 64, 0.36)';
+            const step = Math.max(3, Math.round(cell / 20));
+            for (let x = 4; x < cell - 4; x += step) ctx.fillRect(x, footY, Math.max(2, step - 1), 1);
+          }
+          const im = getAssetImg(act.skeleton);
+          if (im && im.complete && im.naturalWidth > 0) {
+            const row = act.dirs === 4 ? st.actDir : (st.actDir % 2);
+            ctx.drawImage(im, (st.actFrame % 4) * cell, row * cell, cell, cell, 0, 0, cell, cell);
+          }
+        });
+      }
+    }
+
+    function tick(now) {
+      if (!shouldRunRaf()) {
+        rafId = null;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0, (now - lastTs) / 1000));
+      lastTs = now;
+
+      if (st.playing) {
+        if (st.view === 'inspector' || st.view === 'compare') {
+          const baseDur = st.kind === 'run' ? 0.075 : (st.kind === 'walk' ? 0.105 : 0.16);
+          const stepDur = baseDur / st.speed;
+          st.timer += dt;
+          if (st.timer >= stepDur) {
+            st.timer %= stepDur;
+            st.frame = (st.frame + 1) % 8;
+          }
+        } else if (st.view === 'actions') {
+          const actDur = 0.20 / st.speed;
+          st.actTimer += dt;
+          if (st.actTimer >= actDur) {
+            st.actTimer %= actDur;
+            st.actFrame = (st.actFrame + 1) % 4;
+          }
+        } else {
+          // Walk-only showcase views (topdown4, matrix, styles, samples) always use walk 0.105s!
+          const walkDur = 0.105 / st.speed;
+          st.walkTimer += dt;
+          if (st.walkTimer >= walkDur) {
+            st.walkTimer %= walkDur;
+            st.walkFrame = (st.walkFrame + 1) % 8;
+          }
+        }
+      }
+
+      renderCurrentView(dt);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // Wire UI Events
+    document.getElementById('btn-dismiss-banner').addEventListener('click', () => {
+      document.getElementById('status-banner').classList.add('hidden');
+    });
+
+    document.getElementById('btn-st-tab-restyle').addEventListener('click', () => {
+      st.starterPromptTab = 'restyle';
+      syncStarterPanel();
+    });
+    document.getElementById('btn-st-tab-stamp').addEventListener('click', () => {
+      st.starterPromptTab = 'stamp';
+      syncStarterPanel();
+    });
+
+    document.getElementById('btn-copy-st-prompt').addEventListener('click', async e => {
       const btn = e.currentTarget;
-      btn.textContent = '✅ 已复制！';
-      setTimeout(() => { btn.textContent = '📋 复制 Prompt'; }, 1400);
+      const txt = document.getElementById('st-sel-prompt').value;
+      const ok = await copyTextSafe(txt);
+      btn.textContent = ok ? '✅ 已复制！' : '❌ Copy failed';
+      setTimeout(() => { btn.textContent = '📋 复制 Prompt'; }, 1600);
     });
 
     document.querySelectorAll('[data-view]').forEach(b => {
-      b.addEventListener('click', () => {
-        st.view = b.dataset.view;
-        document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x === b));
-        document.getElementById('view-starters').classList.toggle('hidden', st.view !== 'starters');
-        document.getElementById('view-topdown4').classList.toggle('hidden', st.view !== 'topdown4');
-        document.getElementById('view-matrix').classList.toggle('hidden', st.view !== 'matrix');
-        document.getElementById('view-styles').classList.toggle('hidden', st.view !== 'styles');
-        document.getElementById('view-samples').classList.toggle('hidden', st.view !== 'samples');
-        document.getElementById('view-inspector').classList.toggle('hidden', st.view !== 'inspector');
-        document.getElementById('view-compare').classList.toggle('hidden', st.view !== 'compare');
-        document.getElementById('view-actions').classList.toggle('hidden', st.view !== 'actions');
-        syncTopControlsVisibility();
-      });
+      b.addEventListener('click', () => switchView(b.dataset.view));
     });
 
     document.getElementById('btn-td-auto').addEventListener('click', e => {
       st.tdAutoPatrol = !st.tdAutoPatrol;
       e.currentTarget.classList.toggle('active', st.tdAutoPatrol);
       e.currentTarget.textContent = st.tdAutoPatrol ? '开（绕场4向演示）' : '关（手动 WASD 控制中）';
+      ensureRaf();
     });
+
     [['dpad-u', 'w'], ['dpad-d', 's'], ['dpad-l', 'a'], ['dpad-r', 'd']].forEach(([id, k]) => {
-      const el = document.getElementById(id);
-      el.addEventListener('pointerdown', () => { keysDown[k] = true; });
-      const clr = () => { keysDown[k] = false; };
-      el.addEventListener('pointerup', clr);
-      el.addEventListener('pointerleave', clr);
+      const btn = document.getElementById(id);
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        keysDown[k] = true;
+        ensureRaf();
+      });
+      const clr = () => {
+        keysDown[k] = false;
+        ensureRaf();
+      };
+      btn.addEventListener('pointerup', clr);
+      btn.addEventListener('pointerleave', clr);
+      btn.addEventListener('pointercancel', clr);
+      btn.addEventListener('lostpointercapture', clr);
     });
 
     document.getElementById('btn-mtx-norm').addEventListener('click', () => {
@@ -1419,6 +2083,7 @@
         buildCompass();
         syncInspectorMeta();
         buildCompareWall();
+        if (!rafId) renderCurrentView(0);
       });
     });
 
@@ -1426,26 +2091,31 @@
       b.addEventListener('click', () => {
         st.kind = b.dataset.kind;
         st.frame = 0;
+        st.timer = 0;
         document.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('active', x === b));
         syncInspectorMeta();
+        if (!rafId) renderCurrentView(0);
       });
     });
 
+    document.getElementById('btn-2x4').addEventListener('click', () => {
+      if (document.getElementById('btn-2x4').disabled) return;
+      st.cardMode = '2x4';
+      syncInspectorMeta();
+    });
     document.getElementById('btn-h0').addEventListener('click', () => {
-      st.cardHalf = 0;
-      document.getElementById('btn-h0').classList.add('active');
-      document.getElementById('btn-h1').classList.remove('active');
+      st.cardMode = 'h0';
       syncInspectorMeta();
     });
     document.getElementById('btn-h1').addEventListener('click', () => {
-      st.cardHalf = 1;
-      document.getElementById('btn-h1').classList.add('active');
-      document.getElementById('btn-h0').classList.remove('active');
+      st.cardMode = 'h1';
       syncInspectorMeta();
     });
+
     document.getElementById('btn-play').addEventListener('click', e => {
       st.playing = !st.playing;
       e.currentTarget.textContent = st.playing ? '⏸ 暂停' : '▶ 播放';
+      ensureRaf();
     });
     document.getElementById('btn-speed').addEventListener('click', e => {
       st.speed = SPEEDS[(SPEEDS.indexOf(st.speed) + 1) % SPEEDS.length];
@@ -1460,6 +2130,7 @@
       st.showGuides = !st.showGuides;
       e.currentTarget.classList.toggle('active', st.showGuides);
       e.currentTarget.textContent = `基准线: ${st.showGuides ? '开' : '关'}`;
+      if (!rafId) renderCurrentView(0);
     });
     document.getElementById('btn-scale-norm').addEventListener('click', () => {
       st.cmpTrueScale = false;
@@ -1473,49 +2144,135 @@
       document.getElementById('btn-scale-norm').classList.remove('active');
       applyCompareCanvasSizes();
     });
+
+    document.querySelectorAll('[data-actarch]').forEach(b => {
+      b.addEventListener('click', () => {
+        st.actArch = b.dataset.actarch;
+        document.querySelectorAll('[data-actarch]').forEach(x => x.classList.toggle('active', x === b));
+        buildActionsView();
+      });
+    });
+    document.querySelectorAll('[data-actfilter]').forEach(b => {
+      b.addEventListener('click', () => {
+        st.actFilter = b.dataset.actfilter;
+        document.querySelectorAll('[data-actfilter]').forEach(x => x.classList.toggle('active', x === b));
+        buildActionsView();
+      });
+    });
     document.querySelectorAll('[data-actdir]').forEach(b => {
       b.addEventListener('click', () => {
         st.actDir = parseInt(b.dataset.actdir, 10);
         document.querySelectorAll('[data-actdir]').forEach(x => x.classList.toggle('active', x === b));
         syncActionPanel();
+        if (!rafId) renderCurrentView(0);
       });
     });
 
+    function isEditableTarget(node) {
+      if (!node) return false;
+      const tag = node.tagName ? node.tagName.toUpperCase() : '';
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(node.isContentEditable);
+    }
+
     window.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isEditableTarget(document.activeElement) || isEditableTarget(e.target)) return;
       const kl = e.key.toLowerCase();
       if (st.view === 'topdown4' && ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(kl)) {
         e.preventDefault();
         keysDown[kl] = true;
+        ensureRaf();
         return;
       }
-      if (e.key === ' ') { e.preventDefault(); document.getElementById('btn-play').click(); }
-      else if (e.key === 'ArrowLeft') { st.playing = false; st.frame = (st.frame + 7) % 8; document.getElementById('btn-play').textContent = '▶ 播放'; }
-      else if (e.key === 'ArrowRight') { st.playing = false; st.frame = (st.frame + 1) % 8; document.getElementById('btn-play').textContent = '▶ 播放'; }
-      else if (e.key === '1') document.querySelector('[data-kind="walk"]').click();
-      else if (e.key === '2') document.querySelector('[data-kind="run"]').click();
-      else if (e.key === '3') document.querySelector('[data-kind="idle"]').click();
-    });
-    window.addEventListener('keyup', e => {
-      keysDown[e.key.toLowerCase()] = false;
+      if (e.key === ' ') {
+        e.preventDefault();
+        document.getElementById('btn-play').click();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const delta = e.key === 'ArrowRight' ? 1 : -1;
+        st.playing = false;
+        document.getElementById('btn-play').textContent = '▶ 播放';
+        if (st.view === 'actions') {
+          st.actFrame = (st.actFrame + delta + 4) % 4;
+        } else if (st.view === 'inspector' || st.view === 'compare') {
+          st.frame = (st.frame + delta + 8) % 8;
+        } else {
+          st.walkFrame = (st.walkFrame + delta + 8) % 8;
+        }
+        ensureRaf();
+      } else if (e.key === '1') {
+        document.querySelector('[data-kind="walk"]').click();
+      } else if (e.key === '2') {
+        document.querySelector('[data-kind="run"]').click();
+      } else if (e.key === '3') {
+        document.querySelector('[data-kind="idle"]').click();
+      }
     });
 
+    window.addEventListener('keyup', e => {
+      const kl = e.key.toLowerCase();
+      if (kl in keysDown) {
+        keysDown[kl] = false;
+        ensureRaf();
+      }
+    });
+    window.addEventListener('blur', () => {
+      clearKeysDown();
+      ensureRaf();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearKeysDown();
+        stopRaf();
+      } else {
+        ensureRaf();
+      }
+    });
+
+    async function fetchJsonSafe(url, label) {
+      try {
+        const r = await fetch(`${url}?${VER}`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return { ok: true, data: await r.json(), label, error: null };
+      } catch (err) {
+        return { ok: false, data: null, label, error: err && err.message ? err.message : String(err) };
+      }
+    }
+
     async function init() {
-      const [c1, c2, c3, c4, c5, c6, c7] = await Promise.all([
-        fetch(`../mannequins/MANNEQUIN_CATALOG.json?${VER}`).then(r => r.json()),
-        fetch(`../mannequins/actions/ACTIONS_CATALOG.json?${VER}`).then(r => r.json()),
-        fetch(`../samples/modern_boy/SAMPLE_META.json?${VER}`).then(r => r.json()),
-        fetch(`../samples/styles/STYLES_META.json?${VER}`).then(r => r.json()),
-        fetch(`../samples/matrix/MATRIX_META.json?${VER}`).then(r => r.json()),
-        fetch(`../samples/topdown4/TOPDOWN4_META.json?${VER}`).then(r => r.json()),
-        fetch(`../starters/STARTER_CATALOG.json?${VER}`).then(r => r.json()),
+      const [rMan, rAct64, rAct96, rSmp, rSty, rMtx, rTd, rSt] = await Promise.all([
+        fetchJsonSafe('../mannequins/MANNEQUIN_CATALOG.json', 'MANNEQUIN_CATALOG.json'),
+        fetchJsonSafe('../mannequins/actions/ACTIONS_CATALOG.json', 'studio_64 ACTIONS_CATALOG.json'),
+        fetchJsonSafe('../mannequins/oakhaven_96/actions/ACTIONS_CATALOG.json', 'oakhaven_96 ACTIONS_CATALOG.json'),
+        fetchJsonSafe('../samples/modern_boy/SAMPLE_META.json', 'SAMPLE_META.json'),
+        fetchJsonSafe('../samples/styles/STYLES_META.json', 'STYLES_META.json'),
+        fetchJsonSafe('../samples/matrix/MATRIX_META.json', 'MATRIX_META.json'),
+        fetchJsonSafe('../samples/topdown4/TOPDOWN4_META.json', 'TOPDOWN4_META.json'),
+        fetchJsonSafe('../starters/STARTER_CATALOG.json', 'STARTER_CATALOG.json'),
       ]);
-      catalog = c1;
-      actionsCatalog = c2;
-      sampleMeta = c3;
-      stylesMeta = c4;
-      matrixMeta = c5;
-      tdMeta = c6;
-      startersCatalog = c7;
+
+      catalog = rMan.data;
+      actionsCatalogs.studio_64 = rAct64.data;
+      actionsCatalogs.oakhaven_96 = rAct96.data;
+      sampleMeta = rSmp.data;
+      stylesMeta = rSty.data;
+      matrixMeta = rMtx.data;
+      tdMeta = rTd.data;
+      startersCatalog = rSt.data;
+
+      if (!rMan.ok) {
+        showBanner(
+          `核心白模目录 MANNEQUIN_CATALOG.json 加载失败 (${rMan.error})。请勿直接用 file:// 双击打开，请在仓库根目录运行 python3 -m http.server 8899 后访问 http://127.0.0.1:8899/viewer/`,
+          true
+        );
+      } else {
+        const missingOpt = [rAct64, rAct96, rSmp, rSty, rMtx, rTd, rSt]
+          .filter(x => !x.ok)
+          .map(x => `${x.label} (${x.error})`);
+        if (missingOpt.length > 0) {
+          showBanner(`部分可选目录未加载（其余核心功能可正常使用）：${missingOpt.join(' · ')}`, false);
+        }
+      }
+
       buildStartersView();
       buildArchCards();
       buildCompass();
@@ -1528,153 +2285,9 @@
       buildTopDownView();
       buildActionsView();
       syncTopControlsVisibility();
-
-      let last = performance.now();
-      function tick(now) {
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        const baseDur = st.kind === 'run' ? 0.068 : (st.kind === 'walk' ? 0.095 : 0.14);
-        if (st.playing) {
-          st.timer += dt;
-          if (st.timer >= baseDur / st.speed) {
-            st.timer -= baseDur / st.speed;
-            st.frame = (st.frame + 1) % 8;
-          }
-          st.actTimer += dt;
-          if (st.actTimer >= 0.20 / st.speed) {
-            st.actTimer -= 0.20 / st.speed;
-            st.actFrame = (st.actFrame + 1) % 4;
-          }
-        }
-
-        if (st.view === 'topdown4') {
-          tdCardCtxs.forEach(({ ch, ctxs }) => {
-            const cell = ch.cell;
-            const footY = ch.footY;
-            const im = getActionImg(ch.sheet);
-            ctxs.forEach((ctx, dirRow) => {
-              ctx.clearRect(0, 0, cell, cell);
-              ctx.imageSmoothingEnabled = false;
-              if (st.showGuides) {
-                ctx.fillStyle = 'rgba(70, 130, 210, 0.28)';
-                ctx.fillRect(Math.floor(cell / 2), 2, 1, cell - 4);
-                ctx.fillStyle = 'rgba(215, 72, 64, 0.44)';
-                const step = Math.max(3, Math.round(cell / 20));
-                for (let x = 4; x < cell - 4; x += step) ctx.fillRect(x, footY, Math.max(2, step - 1), 1);
-              }
-              const sw = Math.round(cell * 0.24);
-              const sh = Math.max(2, Math.round(cell / 32));
-              ctx.fillStyle = 'rgba(24, 16, 12, 0.22)';
-              ctx.fillRect(Math.floor((cell - sw) / 2), footY, sw, sh);
-              if (im && im.complete && im.naturalWidth > 0) {
-                ctx.drawImage(im, (st.frame % 8) * cell, dirRow * cell, cell, cell, 0, 0, cell, cell);
-              }
-            });
-          });
-          drawTopDownArena(dt);
-        } else if (st.view === 'matrix') {
-          mtxCells.forEach(item => {
-            const cell = item.meta.cell;
-            const footY = item.meta.footY;
-            const ctx = item.ctx;
-            ctx.clearRect(0, 0, cell, cell);
-            ctx.imageSmoothingEnabled = false;
-            if (st.showGuides) {
-              ctx.fillStyle = 'rgba(70, 130, 210, 0.28)';
-              ctx.fillRect(Math.floor(cell / 2), 2, 1, cell - 4);
-              ctx.fillStyle = 'rgba(215, 72, 64, 0.44)';
-              const step = Math.max(3, Math.round(cell / 20));
-              for (let x = 4; x < cell - 4; x += step) ctx.fillRect(x, footY, Math.max(2, step - 1), 1);
-            }
-            const sw = Math.round(cell * 0.24);
-            const sh = Math.max(2, Math.round(cell / 32));
-            ctx.fillStyle = 'rgba(24, 16, 12, 0.22)';
-            ctx.fillRect(Math.floor((cell - sw) / 2), footY, sw, sh);
-            const im = getActionImg(item.meta.strip8);
-            if (im && im.complete && im.naturalWidth > 0) {
-              ctx.drawImage(im, (st.frame % 8) * cell, 0, cell, cell, 0, 0, cell, cell);
-            }
-          });
-        } else if (st.view === 'styles') {
-          if (styleManCtx) drawMannequinCell(styleManCtx, 'studio_64', 'iso8', 'walk', 1, st.frame, true);
-          styleCharCtxs.forEach(item => {
-            const ctx = item.ctx;
-            ctx.clearRect(0, 0, 64, 64);
-            ctx.imageSmoothingEnabled = false;
-            if (st.showGuides) {
-              ctx.fillStyle = 'rgba(70, 130, 210, 0.28)';
-              ctx.fillRect(32, 2, 1, 60);
-              ctx.fillStyle = 'rgba(215, 72, 64, 0.44)';
-              for (let x = 4; x < 60; x += 3) ctx.fillRect(x, 51, 2, 1);
-            }
-            ctx.fillStyle = 'rgba(24, 16, 12, 0.22)';
-            ctx.fillRect(24, 51, 16, 2);
-            const im = getActionImg(item.meta.strip8);
-            if (im && im.complete && im.naturalWidth > 0) {
-              ctx.drawImage(im, (st.frame % 8) * 64, 0, 64, 64, 0, 0, 64, 64);
-            }
-          });
-        } else if (st.view === 'samples') {
-          for (const aid of ARCH_ORDER) {
-            const pair = smpCtxs[aid];
-            if (!pair) continue;
-            drawMannequinCell(pair.man, aid, 'iso8', 'walk', 1, st.frame, true);
-            const a = catalog.archetypes[aid];
-            const cell = a.cell;
-            const ctx = pair.chr;
-            ctx.clearRect(0, 0, cell, cell);
-            ctx.imageSmoothingEnabled = false;
-            const footY = a.footY;
-            if (st.showGuides) {
-              ctx.fillStyle = 'rgba(70, 130, 210, 0.28)';
-              ctx.fillRect(Math.floor(cell / 2), 2, 1, cell - 4);
-              ctx.fillStyle = 'rgba(215, 72, 64, 0.44)';
-              const step = Math.max(3, Math.round(cell / 20));
-              for (let x = 4; x < cell - 4; x += step) ctx.fillRect(x, footY, Math.max(2, step - 1), 1);
-            }
-            const sw = Math.round(cell * 0.24);
-            const sh = Math.max(2, Math.round(cell / 32));
-            ctx.fillStyle = 'rgba(24, 16, 12, 0.22)';
-            ctx.fillRect(Math.floor((cell - sw) / 2), footY, sw, sh);
-            const im = getActionImg(sampleMeta.archetypes[aid].strip8);
-            if (im && im.complete && im.naturalWidth > 0) {
-              ctx.drawImage(im, (st.frame % 8) * cell, 0, cell, cell, 0, 0, cell, cell);
-            }
-          }
-        } else if (st.view === 'inspector') {
-          const previewRow = st.persp === 'iso8' ? 1 : 0;
-          for (const aid of ARCH_ORDER) {
-            drawMannequinCell(thumbCtxs[aid], aid, st.persp, st.kind, previewRow, st.frame, false);
-          }
-          for (const d of curDirs()) {
-            if (dirCtxs[d.row]) drawMannequinCell(dirCtxs[d.row].ctx, st.arch, st.persp, st.kind, d.row, st.frame, true);
-          }
-          if (centerCtx) drawMannequinCell(centerCtx, st.arch, st.persp, st.kind, st.focusRow, st.frame, true);
-          for (let f = 0; f < 8; f++) {
-            stripCells[f].el.classList.toggle('cur', f === st.frame);
-            drawMannequinCell(stripCells[f].ctx, st.arch, st.persp, st.kind, st.focusRow, f, true);
-          }
-        } else if (st.view === 'compare') {
-          for (const aid of ARCH_ORDER) {
-            drawMannequinCell(cmpCtxs[aid], aid, st.persp, st.kind, st.cmpDirRow, st.frame, true);
-          }
-        } else if (st.view === 'actions') {
-          actionsCatalog.actions.forEach((act, idx) => {
-            const ctx = actCtxs[idx];
-            if (!ctx) return;
-            ctx.clearRect(0, 0, 64, 64);
-            ctx.imageSmoothingEnabled = false;
-            const im = getActionImg(act.skeleton);
-            if (im && im.complete && im.naturalWidth > 0) {
-              const row = act.dirs === 4 ? st.actDir : (st.actDir % 2);
-              ctx.drawImage(im, (st.actFrame % 4) * 64, row * 64, 64, 64, 0, 0, 64, 64);
-            }
-          });
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+      ensureRaf();
     }
+
     init();
   </script>
 </body>

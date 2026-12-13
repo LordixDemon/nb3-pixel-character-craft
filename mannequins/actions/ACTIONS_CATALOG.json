@@ -1,8 +1,19 @@
 {
+  "schemaVersion": 2,
   "license": "CC0-1.0 Clean-Room Original",
   "baseArchetype": "studio_64",
   "cell": 64,
   "frames": 4,
+  "nb3Grid": [
+    160,
+    90
+  ],
+  "nb3CardSize1x4": [
+    2560,
+    1440
+  ],
+  "nb3Scale1x4": 16,
+  "actionCount": 17,
   "actions": [
     {
       "id": "uni_sleep_bed",
@@ -11,9 +22,22 @@
       "cat": "sit",
       "heightMode": "lie",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 27,
+        "maxH": 27,
+        "minW": 32,
+        "maxW": 32,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_sleep_bed_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_sleep_bed.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_sleep_bed_SE.png"
     },
     {
       "id": "uni_nap_desk",
@@ -22,9 +46,24 @@
       "cat": "sit",
       "heightMode": "sit",
       "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 43,
+        "maxH": 47,
+        "minW": 28,
+        "maxW": 28,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_nap_desk_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_nap_desk.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_nap_desk_SE.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_nap_desk_NE.png"
     },
     {
@@ -34,9 +73,24 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 58,
+        "maxH": 59,
+        "minW": 22,
+        "maxW": 28,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_chat_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_chat.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_chat_SE.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_chat_NE.png"
     },
     {
@@ -46,9 +100,24 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 57,
+        "maxH": 59,
+        "minW": 23,
+        "maxW": 31,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_argue_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_argue.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_argue_SE.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_argue_NE.png"
     },
     {
@@ -58,9 +127,22 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 55,
+        "maxH": 58,
+        "minW": 25,
+        "maxW": 28,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_happy_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_happy.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_happy_SE.png"
     },
     {
       "id": "uni_toast_tea",
@@ -69,9 +151,24 @@
       "cat": "sit",
       "heightMode": "sit",
       "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
       "propScope": "handheld",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 46,
+        "maxH": 55,
+        "minW": 23,
+        "maxW": 27,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_toast_tea_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_toast_tea.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_toast_tea_SE.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_toast_tea_NE.png"
     },
     {
@@ -81,9 +178,24 @@
       "cat": "sit",
       "heightMode": "sit",
       "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
       "propScope": "handheld",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 48,
+        "maxH": 53,
+        "minW": 22,
+        "maxW": 25,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_eat_bowl_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_eat_bowl.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_eat_bowl_SE.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_eat_bowl_NE.png"
     },
     {
@@ -93,9 +205,22 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "handheld",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 57,
+        "maxH": 59,
+        "minW": 20,
+        "maxW": 22,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_snack_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_snack.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_snack_SE.png"
     },
     {
       "id": "uni_surprised",
@@ -104,9 +229,22 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 57,
+        "maxH": 58,
+        "minW": 24,
+        "maxW": 29,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_surprised_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_surprised.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_surprised_SE.png"
     },
     {
       "id": "uni_sad_sigh",
@@ -115,9 +253,22 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 51,
+        "maxH": 58,
+        "minW": 23,
+        "maxW": 26,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_sad_sigh_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_sad_sigh.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_sad_sigh_SE.png"
     },
     {
       "id": "uni_bow_greet",
@@ -126,9 +277,22 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 50,
+        "maxH": 58,
+        "minW": 23,
+        "maxW": 27,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_bow_greet_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_bow_greet.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_bow_greet_SE.png"
     },
     {
       "id": "uni_wave_beckon",
@@ -137,9 +301,22 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 58,
+        "maxH": 58,
+        "minW": 20,
+        "maxW": 25,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_wave_beckon_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_wave_beckon.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_wave_beckon_SE.png"
     },
     {
       "id": "uni_stretch_yawn",
@@ -148,9 +325,22 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 57,
+        "maxH": 60,
+        "minW": 24,
+        "maxW": 28,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_stretch_yawn_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_stretch_yawn.png"
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_stretch_yawn_SE.png"
     },
     {
       "id": "uni_clap_cheer",
@@ -159,10 +349,103 @@
       "cat": "idle",
       "heightMode": "stand",
       "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
       "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 58,
+        "maxH": 59,
+        "minW": 22,
+        "maxW": 26,
+        "clipFrames": 0
+      },
       "skeleton": "mannequins/actions/uni_clap_cheer_skeleton.png",
-      "ref2CardSE": "mannequins/actions/cards/ref2_uni_clap_cheer.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_uni_clap_cheer_SE.png",
       "ref2CardNE": "mannequins/actions/cards/ref2_uni_clap_cheer_NE.png"
+    },
+    {
+      "id": "rpg_sit_chair",
+      "label": "🪑 坐椅休息呼吸",
+      "enLabel": "Seated in Chair (Breathing)",
+      "cat": "sit",
+      "heightMode": "sit",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "none",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 48,
+        "maxH": 54,
+        "minW": 23,
+        "maxW": 23,
+        "clipFrames": 0
+      },
+      "skeleton": "mannequins/actions/rpg_sit_chair_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_rpg_sit_chair_SE.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_rpg_sit_chair_NE.png"
+    },
+    {
+      "id": "rpg_forge_hammer",
+      "label": "🔨 铁匠挥锤锻造",
+      "enLabel": "Blacksmith Forge Hammer Strike",
+      "cat": "craft",
+      "heightMode": "stand",
+      "dirs": 2,
+      "dirOrder": [
+        "SE",
+        "SW"
+      ],
+      "propScope": "handheld",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 54,
+        "maxH": 59,
+        "minW": 23,
+        "maxW": 28,
+        "clipFrames": 0
+      },
+      "skeleton": "mannequins/actions/rpg_forge_hammer_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_rpg_forge_hammer_SE.png"
+    },
+    {
+      "id": "rpg_write_alchemy",
+      "label": "🧪 学者执笔炼金",
+      "enLabel": "Scholar Writing & Inspecting Vial",
+      "cat": "craft",
+      "heightMode": "sit",
+      "dirs": 4,
+      "dirOrder": [
+        "SE",
+        "SW",
+        "NE",
+        "NW"
+      ],
+      "propScope": "handheld",
+      "cell": 64,
+      "frames": 4,
+      "stats": {
+        "minH": 48,
+        "maxH": 54,
+        "minW": 24,
+        "maxW": 28,
+        "clipFrames": 0
+      },
+      "skeleton": "mannequins/actions/rpg_write_alchemy_skeleton.png",
+      "ref2CardSE": "mannequins/actions/cards/ref2_rpg_write_alchemy_SE.png",
+      "ref2CardNE": "mannequins/actions/cards/ref2_rpg_write_alchemy_NE.png"
     }
   ]
 }

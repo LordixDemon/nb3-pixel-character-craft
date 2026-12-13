@@ -1,9 +1,19 @@
 # Local debug / intermediate raw NB3 generations (keep GitHub repo lean)
 scratch_qc/
 samples/*/raw/
+pixel_chars/
 
-# Python & OS clutter
+# Python, build & test caches
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+
+# OS & editor clutter
 .DS_Store
 *.swp

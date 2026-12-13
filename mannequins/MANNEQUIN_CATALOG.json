@@ -1,7 +1,10 @@
 {
+  "schemaVersion": 2,
+  "license": "CC0-1.0 Clean-Room Original",
   "perspectives": {
     "iso8": {
       "label": "等距 8 向 (Isometric 2:1)",
+      "enLabel": "Isometric 2:1 (8-Dir)",
       "dirs": [
         {
           "code": "S",
@@ -48,6 +51,7 @@
     },
     "topdown4": {
       "label": "俯视 4 向 (Top-Down RPG)",
+      "enLabel": "3/4 Top-Down (4-Dir)",
       "dirs": [
         {
           "code": "S",
@@ -80,6 +84,7 @@
       "enName": "Chibi Cute (32×32)",
       "cell": 32,
       "footY": 27,
+      "headRatio": 0.5,
       "targetH": "22–24px",
       "ratio": "~1.8 头身",
       "games": "Pokémon GBA/DS · 塞尔达缩小帽 · 经典 16-bit 萌系 JRPG",
@@ -88,10 +93,302 @@
         96,
         54
       ],
+      "nb3CardSize1x4": [
+        1920,
+        1080
+      ],
+      "nb3Scale1x4": 20,
       "nb3Grid2x4": [
         104,
         78
-      ]
+      ],
+      "nb3CardSize2x4": [
+        2080,
+        1560
+      ],
+      "nb3Scale2x4": 20,
+      "locomotion": {
+        "iso8": {
+          "label": "等距 8 向 (Isometric 2:1)",
+          "enLabel": "Isometric 2:1 (8-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "SE",
+              "dirNum": 1,
+              "yaw": 45.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "NE",
+              "dirNum": 3,
+              "yaw": 135.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "NW",
+              "dirNum": 5,
+              "yaw": 225.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            },
+            {
+              "code": "SW",
+              "dirNum": 7,
+              "yaw": 315.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "SE",
+            "E",
+            "NE",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "chibi_32/iso8/idle.png",
+              "sheetSize": [
+                256,
+                256
+              ],
+              "stats": {
+                "minH": 24,
+                "maxH": 25,
+                "minW": 12,
+                "maxW": 14,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "chibi_32/iso8/cards/ref2_idle_S_h0.png",
+                "SE": "chibi_32/iso8/cards/ref2_idle_SE_h0.png",
+                "E": "chibi_32/iso8/cards/ref2_idle_E_h0.png",
+                "NE": "chibi_32/iso8/cards/ref2_idle_NE_h0.png",
+                "N": "chibi_32/iso8/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "chibi_32/iso8/cards/ref2_idle_S_h1.png",
+                "SE": "chibi_32/iso8/cards/ref2_idle_SE_h1.png",
+                "E": "chibi_32/iso8/cards/ref2_idle_E_h1.png",
+                "NE": "chibi_32/iso8/cards/ref2_idle_NE_h1.png",
+                "N": "chibi_32/iso8/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "chibi_32/iso8/cards/ref2_idle_S_2x4.png",
+                "SE": "chibi_32/iso8/cards/ref2_idle_SE_2x4.png",
+                "E": "chibi_32/iso8/cards/ref2_idle_E_2x4.png",
+                "NE": "chibi_32/iso8/cards/ref2_idle_NE_2x4.png",
+                "N": "chibi_32/iso8/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "chibi_32/iso8/walk.png",
+              "sheetSize": [
+                256,
+                256
+              ],
+              "stats": {
+                "minH": 22,
+                "maxH": 25,
+                "minW": 11,
+                "maxW": 15,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "chibi_32/iso8/cards/ref2_walk_S_h0.png",
+                "SE": "chibi_32/iso8/cards/ref2_walk_SE_h0.png",
+                "E": "chibi_32/iso8/cards/ref2_walk_E_h0.png",
+                "NE": "chibi_32/iso8/cards/ref2_walk_NE_h0.png",
+                "N": "chibi_32/iso8/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "chibi_32/iso8/cards/ref2_walk_S_h1.png",
+                "SE": "chibi_32/iso8/cards/ref2_walk_SE_h1.png",
+                "E": "chibi_32/iso8/cards/ref2_walk_E_h1.png",
+                "NE": "chibi_32/iso8/cards/ref2_walk_NE_h1.png",
+                "N": "chibi_32/iso8/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "chibi_32/iso8/cards/ref2_walk_S_2x4.png",
+                "SE": "chibi_32/iso8/cards/ref2_walk_SE_2x4.png",
+                "E": "chibi_32/iso8/cards/ref2_walk_E_2x4.png",
+                "NE": "chibi_32/iso8/cards/ref2_walk_NE_2x4.png",
+                "N": "chibi_32/iso8/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "chibi_32/iso8/run.png",
+              "sheetSize": [
+                256,
+                256
+              ],
+              "stats": {
+                "minH": 22,
+                "maxH": 25,
+                "minW": 12,
+                "maxW": 16,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "chibi_32/iso8/cards/ref2_run_S_h0.png",
+                "SE": "chibi_32/iso8/cards/ref2_run_SE_h0.png",
+                "E": "chibi_32/iso8/cards/ref2_run_E_h0.png",
+                "NE": "chibi_32/iso8/cards/ref2_run_NE_h0.png",
+                "N": "chibi_32/iso8/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "chibi_32/iso8/cards/ref2_run_S_h1.png",
+                "SE": "chibi_32/iso8/cards/ref2_run_SE_h1.png",
+                "E": "chibi_32/iso8/cards/ref2_run_E_h1.png",
+                "NE": "chibi_32/iso8/cards/ref2_run_NE_h1.png",
+                "N": "chibi_32/iso8/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "chibi_32/iso8/cards/ref2_run_S_2x4.png",
+                "SE": "chibi_32/iso8/cards/ref2_run_SE_2x4.png",
+                "E": "chibi_32/iso8/cards/ref2_run_E_2x4.png",
+                "NE": "chibi_32/iso8/cards/ref2_run_NE_2x4.png",
+                "N": "chibi_32/iso8/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        },
+        "topdown4": {
+          "label": "俯视 4 向 (Top-Down RPG)",
+          "enLabel": "3/4 Top-Down (4-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "E",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "chibi_32/topdown4/idle.png",
+              "sheetSize": [
+                256,
+                128
+              ],
+              "stats": {
+                "minH": 23,
+                "maxH": 25,
+                "minW": 12,
+                "maxW": 14,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "chibi_32/topdown4/cards/ref2_idle_S_h0.png",
+                "E": "chibi_32/topdown4/cards/ref2_idle_E_h0.png",
+                "N": "chibi_32/topdown4/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "chibi_32/topdown4/cards/ref2_idle_S_h1.png",
+                "E": "chibi_32/topdown4/cards/ref2_idle_E_h1.png",
+                "N": "chibi_32/topdown4/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "chibi_32/topdown4/cards/ref2_idle_S_2x4.png",
+                "E": "chibi_32/topdown4/cards/ref2_idle_E_2x4.png",
+                "N": "chibi_32/topdown4/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "chibi_32/topdown4/walk.png",
+              "sheetSize": [
+                256,
+                128
+              ],
+              "stats": {
+                "minH": 23,
+                "maxH": 25,
+                "minW": 12,
+                "maxW": 13,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "chibi_32/topdown4/cards/ref2_walk_S_h0.png",
+                "E": "chibi_32/topdown4/cards/ref2_walk_E_h0.png",
+                "N": "chibi_32/topdown4/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "chibi_32/topdown4/cards/ref2_walk_S_h1.png",
+                "E": "chibi_32/topdown4/cards/ref2_walk_E_h1.png",
+                "N": "chibi_32/topdown4/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "chibi_32/topdown4/cards/ref2_walk_S_2x4.png",
+                "E": "chibi_32/topdown4/cards/ref2_walk_E_2x4.png",
+                "N": "chibi_32/topdown4/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "chibi_32/topdown4/run.png",
+              "sheetSize": [
+                256,
+                128
+              ],
+              "stats": {
+                "minH": 21,
+                "maxH": 25,
+                "minW": 12,
+                "maxW": 16,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "chibi_32/topdown4/cards/ref2_run_S_h0.png",
+                "E": "chibi_32/topdown4/cards/ref2_run_E_h0.png",
+                "N": "chibi_32/topdown4/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "chibi_32/topdown4/cards/ref2_run_S_h1.png",
+                "E": "chibi_32/topdown4/cards/ref2_run_E_h1.png",
+                "N": "chibi_32/topdown4/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "chibi_32/topdown4/cards/ref2_run_S_2x4.png",
+                "E": "chibi_32/topdown4/cards/ref2_run_E_2x4.png",
+                "N": "chibi_32/topdown4/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        }
+      }
     },
     "cozy_48": {
       "id": "cozy_48",
@@ -99,6 +396,7 @@
       "enName": "Cozy Indie RPG (48×48)",
       "cell": 48,
       "footY": 40,
+      "headRatio": 0.52,
       "targetH": "33–35px",
       "ratio": "~2.2 头身",
       "games": "Stardew Valley 星露谷 · Eastward 东方 · Moonlighter",
@@ -107,10 +405,302 @@
         128,
         72
       ],
+      "nb3CardSize1x4": [
+        2560,
+        1440
+      ],
+      "nb3Scale1x4": 20,
       "nb3Grid2x4": [
         140,
         105
-      ]
+      ],
+      "nb3CardSize2x4": [
+        2240,
+        1680
+      ],
+      "nb3Scale2x4": 16,
+      "locomotion": {
+        "iso8": {
+          "label": "等距 8 向 (Isometric 2:1)",
+          "enLabel": "Isometric 2:1 (8-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "SE",
+              "dirNum": 1,
+              "yaw": 45.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "NE",
+              "dirNum": 3,
+              "yaw": 135.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "NW",
+              "dirNum": 5,
+              "yaw": 225.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            },
+            {
+              "code": "SW",
+              "dirNum": 7,
+              "yaw": 315.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "SE",
+            "E",
+            "NE",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "cozy_48/iso8/idle.png",
+              "sheetSize": [
+                384,
+                384
+              ],
+              "stats": {
+                "minH": 34,
+                "maxH": 36,
+                "minW": 14,
+                "maxW": 16,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "cozy_48/iso8/cards/ref2_idle_S_h0.png",
+                "SE": "cozy_48/iso8/cards/ref2_idle_SE_h0.png",
+                "E": "cozy_48/iso8/cards/ref2_idle_E_h0.png",
+                "NE": "cozy_48/iso8/cards/ref2_idle_NE_h0.png",
+                "N": "cozy_48/iso8/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "cozy_48/iso8/cards/ref2_idle_S_h1.png",
+                "SE": "cozy_48/iso8/cards/ref2_idle_SE_h1.png",
+                "E": "cozy_48/iso8/cards/ref2_idle_E_h1.png",
+                "NE": "cozy_48/iso8/cards/ref2_idle_NE_h1.png",
+                "N": "cozy_48/iso8/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "cozy_48/iso8/cards/ref2_idle_S_2x4.png",
+                "SE": "cozy_48/iso8/cards/ref2_idle_SE_2x4.png",
+                "E": "cozy_48/iso8/cards/ref2_idle_E_2x4.png",
+                "NE": "cozy_48/iso8/cards/ref2_idle_NE_2x4.png",
+                "N": "cozy_48/iso8/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "cozy_48/iso8/walk.png",
+              "sheetSize": [
+                384,
+                384
+              ],
+              "stats": {
+                "minH": 32,
+                "maxH": 35,
+                "minW": 15,
+                "maxW": 20,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "cozy_48/iso8/cards/ref2_walk_S_h0.png",
+                "SE": "cozy_48/iso8/cards/ref2_walk_SE_h0.png",
+                "E": "cozy_48/iso8/cards/ref2_walk_E_h0.png",
+                "NE": "cozy_48/iso8/cards/ref2_walk_NE_h0.png",
+                "N": "cozy_48/iso8/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "cozy_48/iso8/cards/ref2_walk_S_h1.png",
+                "SE": "cozy_48/iso8/cards/ref2_walk_SE_h1.png",
+                "E": "cozy_48/iso8/cards/ref2_walk_E_h1.png",
+                "NE": "cozy_48/iso8/cards/ref2_walk_NE_h1.png",
+                "N": "cozy_48/iso8/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "cozy_48/iso8/cards/ref2_walk_S_2x4.png",
+                "SE": "cozy_48/iso8/cards/ref2_walk_SE_2x4.png",
+                "E": "cozy_48/iso8/cards/ref2_walk_E_2x4.png",
+                "NE": "cozy_48/iso8/cards/ref2_walk_NE_2x4.png",
+                "N": "cozy_48/iso8/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "cozy_48/iso8/run.png",
+              "sheetSize": [
+                384,
+                384
+              ],
+              "stats": {
+                "minH": 31,
+                "maxH": 35,
+                "minW": 14,
+                "maxW": 22,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "cozy_48/iso8/cards/ref2_run_S_h0.png",
+                "SE": "cozy_48/iso8/cards/ref2_run_SE_h0.png",
+                "E": "cozy_48/iso8/cards/ref2_run_E_h0.png",
+                "NE": "cozy_48/iso8/cards/ref2_run_NE_h0.png",
+                "N": "cozy_48/iso8/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "cozy_48/iso8/cards/ref2_run_S_h1.png",
+                "SE": "cozy_48/iso8/cards/ref2_run_SE_h1.png",
+                "E": "cozy_48/iso8/cards/ref2_run_E_h1.png",
+                "NE": "cozy_48/iso8/cards/ref2_run_NE_h1.png",
+                "N": "cozy_48/iso8/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "cozy_48/iso8/cards/ref2_run_S_2x4.png",
+                "SE": "cozy_48/iso8/cards/ref2_run_SE_2x4.png",
+                "E": "cozy_48/iso8/cards/ref2_run_E_2x4.png",
+                "NE": "cozy_48/iso8/cards/ref2_run_NE_2x4.png",
+                "N": "cozy_48/iso8/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        },
+        "topdown4": {
+          "label": "俯视 4 向 (Top-Down RPG)",
+          "enLabel": "3/4 Top-Down (4-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "E",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "cozy_48/topdown4/idle.png",
+              "sheetSize": [
+                384,
+                192
+              ],
+              "stats": {
+                "minH": 33,
+                "maxH": 35,
+                "minW": 14,
+                "maxW": 16,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "cozy_48/topdown4/cards/ref2_idle_S_h0.png",
+                "E": "cozy_48/topdown4/cards/ref2_idle_E_h0.png",
+                "N": "cozy_48/topdown4/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "cozy_48/topdown4/cards/ref2_idle_S_h1.png",
+                "E": "cozy_48/topdown4/cards/ref2_idle_E_h1.png",
+                "N": "cozy_48/topdown4/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "cozy_48/topdown4/cards/ref2_idle_S_2x4.png",
+                "E": "cozy_48/topdown4/cards/ref2_idle_E_2x4.png",
+                "N": "cozy_48/topdown4/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "cozy_48/topdown4/walk.png",
+              "sheetSize": [
+                384,
+                192
+              ],
+              "stats": {
+                "minH": 32,
+                "maxH": 34,
+                "minW": 15,
+                "maxW": 17,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "cozy_48/topdown4/cards/ref2_walk_S_h0.png",
+                "E": "cozy_48/topdown4/cards/ref2_walk_E_h0.png",
+                "N": "cozy_48/topdown4/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "cozy_48/topdown4/cards/ref2_walk_S_h1.png",
+                "E": "cozy_48/topdown4/cards/ref2_walk_E_h1.png",
+                "N": "cozy_48/topdown4/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "cozy_48/topdown4/cards/ref2_walk_S_2x4.png",
+                "E": "cozy_48/topdown4/cards/ref2_walk_E_2x4.png",
+                "N": "cozy_48/topdown4/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "cozy_48/topdown4/run.png",
+              "sheetSize": [
+                384,
+                192
+              ],
+              "stats": {
+                "minH": 30,
+                "maxH": 35,
+                "minW": 14,
+                "maxW": 22,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "cozy_48/topdown4/cards/ref2_run_S_h0.png",
+                "E": "cozy_48/topdown4/cards/ref2_run_E_h0.png",
+                "N": "cozy_48/topdown4/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "cozy_48/topdown4/cards/ref2_run_S_h1.png",
+                "E": "cozy_48/topdown4/cards/ref2_run_E_h1.png",
+                "N": "cozy_48/topdown4/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "cozy_48/topdown4/cards/ref2_run_S_2x4.png",
+                "E": "cozy_48/topdown4/cards/ref2_run_E_2x4.png",
+                "N": "cozy_48/topdown4/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        }
+      }
     },
     "studio_64": {
       "id": "studio_64",
@@ -118,6 +708,7 @@
       "enName": "Studio Iso/RPG (64×64)",
       "cell": 64,
       "footY": 58,
+      "headRatio": 0.36,
       "targetH": "56–59px",
       "ratio": "~2.7 头身",
       "games": "Witchbrook · Sea of Stars 星之海 · Chrono Trigger",
@@ -126,9 +717,1483 @@
         160,
         90
       ],
+      "nb3CardSize1x4": [
+        2560,
+        1440
+      ],
+      "nb3Scale1x4": 16,
       "nb3Grid2x4": [
         180,
         135
+      ],
+      "nb3CardSize2x4": [
+        2160,
+        1620
+      ],
+      "nb3Scale2x4": 12,
+      "locomotion": {
+        "iso8": {
+          "label": "等距 8 向 (Isometric 2:1)",
+          "enLabel": "Isometric 2:1 (8-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "SE",
+              "dirNum": 1,
+              "yaw": 45.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "NE",
+              "dirNum": 3,
+              "yaw": 135.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "NW",
+              "dirNum": 5,
+              "yaw": 225.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            },
+            {
+              "code": "SW",
+              "dirNum": 7,
+              "yaw": 315.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "SE",
+            "E",
+            "NE",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "studio_64/iso8/idle.png",
+              "sheetSize": [
+                512,
+                512
+              ],
+              "stats": {
+                "minH": 57,
+                "maxH": 60,
+                "minW": 20,
+                "maxW": 24,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "studio_64/iso8/cards/ref2_idle_S_h0.png",
+                "SE": "studio_64/iso8/cards/ref2_idle_SE_h0.png",
+                "E": "studio_64/iso8/cards/ref2_idle_E_h0.png",
+                "NE": "studio_64/iso8/cards/ref2_idle_NE_h0.png",
+                "N": "studio_64/iso8/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "studio_64/iso8/cards/ref2_idle_S_h1.png",
+                "SE": "studio_64/iso8/cards/ref2_idle_SE_h1.png",
+                "E": "studio_64/iso8/cards/ref2_idle_E_h1.png",
+                "NE": "studio_64/iso8/cards/ref2_idle_NE_h1.png",
+                "N": "studio_64/iso8/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "studio_64/iso8/cards/ref2_idle_S_2x4.png",
+                "SE": "studio_64/iso8/cards/ref2_idle_SE_2x4.png",
+                "E": "studio_64/iso8/cards/ref2_idle_E_2x4.png",
+                "NE": "studio_64/iso8/cards/ref2_idle_NE_2x4.png",
+                "N": "studio_64/iso8/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "studio_64/iso8/walk.png",
+              "sheetSize": [
+                512,
+                512
+              ],
+              "stats": {
+                "minH": 55,
+                "maxH": 59,
+                "minW": 19,
+                "maxW": 28,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "studio_64/iso8/cards/ref2_walk_S_h0.png",
+                "SE": "studio_64/iso8/cards/ref2_walk_SE_h0.png",
+                "E": "studio_64/iso8/cards/ref2_walk_E_h0.png",
+                "NE": "studio_64/iso8/cards/ref2_walk_NE_h0.png",
+                "N": "studio_64/iso8/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "studio_64/iso8/cards/ref2_walk_S_h1.png",
+                "SE": "studio_64/iso8/cards/ref2_walk_SE_h1.png",
+                "E": "studio_64/iso8/cards/ref2_walk_E_h1.png",
+                "NE": "studio_64/iso8/cards/ref2_walk_NE_h1.png",
+                "N": "studio_64/iso8/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "studio_64/iso8/cards/ref2_walk_S_2x4.png",
+                "SE": "studio_64/iso8/cards/ref2_walk_SE_2x4.png",
+                "E": "studio_64/iso8/cards/ref2_walk_E_2x4.png",
+                "NE": "studio_64/iso8/cards/ref2_walk_NE_2x4.png",
+                "N": "studio_64/iso8/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "studio_64/iso8/run.png",
+              "sheetSize": [
+                512,
+                512
+              ],
+              "stats": {
+                "minH": 54,
+                "maxH": 59,
+                "minW": 21,
+                "maxW": 32,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "studio_64/iso8/cards/ref2_run_S_h0.png",
+                "SE": "studio_64/iso8/cards/ref2_run_SE_h0.png",
+                "E": "studio_64/iso8/cards/ref2_run_E_h0.png",
+                "NE": "studio_64/iso8/cards/ref2_run_NE_h0.png",
+                "N": "studio_64/iso8/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "studio_64/iso8/cards/ref2_run_S_h1.png",
+                "SE": "studio_64/iso8/cards/ref2_run_SE_h1.png",
+                "E": "studio_64/iso8/cards/ref2_run_E_h1.png",
+                "NE": "studio_64/iso8/cards/ref2_run_NE_h1.png",
+                "N": "studio_64/iso8/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "studio_64/iso8/cards/ref2_run_S_2x4.png",
+                "SE": "studio_64/iso8/cards/ref2_run_SE_2x4.png",
+                "E": "studio_64/iso8/cards/ref2_run_E_2x4.png",
+                "NE": "studio_64/iso8/cards/ref2_run_NE_2x4.png",
+                "N": "studio_64/iso8/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        },
+        "topdown4": {
+          "label": "俯视 4 向 (Top-Down RPG)",
+          "enLabel": "3/4 Top-Down (4-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "E",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "studio_64/topdown4/idle.png",
+              "sheetSize": [
+                512,
+                256
+              ],
+              "stats": {
+                "minH": 55,
+                "maxH": 58,
+                "minW": 20,
+                "maxW": 24,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "studio_64/topdown4/cards/ref2_idle_S_h0.png",
+                "E": "studio_64/topdown4/cards/ref2_idle_E_h0.png",
+                "N": "studio_64/topdown4/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "studio_64/topdown4/cards/ref2_idle_S_h1.png",
+                "E": "studio_64/topdown4/cards/ref2_idle_E_h1.png",
+                "N": "studio_64/topdown4/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "studio_64/topdown4/cards/ref2_idle_S_2x4.png",
+                "E": "studio_64/topdown4/cards/ref2_idle_E_2x4.png",
+                "N": "studio_64/topdown4/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "studio_64/topdown4/walk.png",
+              "sheetSize": [
+                512,
+                256
+              ],
+              "stats": {
+                "minH": 54,
+                "maxH": 58,
+                "minW": 19,
+                "maxW": 26,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "studio_64/topdown4/cards/ref2_walk_S_h0.png",
+                "E": "studio_64/topdown4/cards/ref2_walk_E_h0.png",
+                "N": "studio_64/topdown4/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "studio_64/topdown4/cards/ref2_walk_S_h1.png",
+                "E": "studio_64/topdown4/cards/ref2_walk_E_h1.png",
+                "N": "studio_64/topdown4/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "studio_64/topdown4/cards/ref2_walk_S_2x4.png",
+                "E": "studio_64/topdown4/cards/ref2_walk_E_2x4.png",
+                "N": "studio_64/topdown4/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "studio_64/topdown4/run.png",
+              "sheetSize": [
+                512,
+                256
+              ],
+              "stats": {
+                "minH": 53,
+                "maxH": 58,
+                "minW": 21,
+                "maxW": 32,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "studio_64/topdown4/cards/ref2_run_S_h0.png",
+                "E": "studio_64/topdown4/cards/ref2_run_E_h0.png",
+                "N": "studio_64/topdown4/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "studio_64/topdown4/cards/ref2_run_S_h1.png",
+                "E": "studio_64/topdown4/cards/ref2_run_E_h1.png",
+                "N": "studio_64/topdown4/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "studio_64/topdown4/cards/ref2_run_S_2x4.png",
+                "E": "studio_64/topdown4/cards/ref2_run_E_2x4.png",
+                "N": "studio_64/topdown4/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        }
+      },
+      "actionCount": 17,
+      "actions": [
+        {
+          "id": "uni_sleep_bed",
+          "label": "🛏️ 卧床睡觉呼吸",
+          "enLabel": "Sleep in Bed (Breathing)",
+          "cat": "sit",
+          "heightMode": "lie",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 27,
+            "maxH": 27,
+            "minW": 32,
+            "maxW": 32,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_sleep_bed_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_sleep_bed_SE.png"
+        },
+        {
+          "id": "uni_nap_desk",
+          "label": "💤 趴桌打盹小憩",
+          "enLabel": "Nap on Desk",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 43,
+            "maxH": 47,
+            "minW": 28,
+            "maxW": 28,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_nap_desk_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_nap_desk_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_uni_nap_desk_NE.png"
+        },
+        {
+          "id": "uni_chat",
+          "label": "💬 面对面自然聊天",
+          "enLabel": "Casual Conversation",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 58,
+            "maxH": 59,
+            "minW": 22,
+            "maxW": 28,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_chat_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_chat_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_uni_chat_NE.png"
+        },
+        {
+          "id": "uni_argue",
+          "label": "💢 争执吵架理论",
+          "enLabel": "Heated Argument",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 57,
+            "maxH": 59,
+            "minW": 23,
+            "maxW": 31,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_argue_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_argue_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_uni_argue_NE.png"
+        },
+        {
+          "id": "uni_happy",
+          "label": "🎉 开心欢呼雀跃",
+          "enLabel": "Happy Cheer / Jump",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 55,
+            "maxH": 58,
+            "minW": 25,
+            "maxW": 28,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_happy_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_happy_SE.png"
+        },
+        {
+          "id": "uni_toast_tea",
+          "label": "🍵 坐桌碰茶敬茶",
+          "enLabel": "Seated Tea Toast",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "handheld",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 46,
+            "maxH": 55,
+            "minW": 23,
+            "maxW": 27,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_toast_tea_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_toast_tea_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_uni_toast_tea_NE.png"
+        },
+        {
+          "id": "uni_eat_bowl",
+          "label": "🍚 坐桌端碗吃饭",
+          "enLabel": "Seated Eating Bowl",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "handheld",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 48,
+            "maxH": 53,
+            "minW": 22,
+            "maxW": 25,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_eat_bowl_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_eat_bowl_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_uni_eat_bowl_NE.png"
+        },
+        {
+          "id": "uni_snack",
+          "label": "🍡 站立边逛边吃",
+          "enLabel": "Standing Snack",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "handheld",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 57,
+            "maxH": 59,
+            "minW": 20,
+            "maxW": 22,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_snack_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_snack_SE.png"
+        },
+        {
+          "id": "uni_surprised",
+          "label": "❗ 吃惊吓一跳",
+          "enLabel": "Surprised Startle",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 57,
+            "maxH": 58,
+            "minW": 24,
+            "maxW": 29,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_surprised_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_surprised_SE.png"
+        },
+        {
+          "id": "uni_sad_sigh",
+          "label": "😔 委屈叹气沮丧",
+          "enLabel": "Sad Sigh",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 51,
+            "maxH": 58,
+            "minW": 23,
+            "maxW": 26,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_sad_sigh_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_sad_sigh_SE.png"
+        },
+        {
+          "id": "uni_bow_greet",
+          "label": "🙏 江湖抱拳作揖",
+          "enLabel": "Respectful Bow / Salute",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 50,
+            "maxH": 58,
+            "minW": 23,
+            "maxW": 27,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_bow_greet_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_bow_greet_SE.png"
+        },
+        {
+          "id": "uni_wave_beckon",
+          "label": "👋 挥手招呼招客",
+          "enLabel": "Wave & Beckon",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 58,
+            "maxH": 58,
+            "minW": 20,
+            "maxW": 25,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_wave_beckon_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_wave_beckon_SE.png"
+        },
+        {
+          "id": "uni_stretch_yawn",
+          "label": "🥱 伸懒腰打哈欠",
+          "enLabel": "Stretch & Yawn",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 57,
+            "maxH": 60,
+            "minW": 24,
+            "maxW": 28,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_stretch_yawn_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_stretch_yawn_SE.png"
+        },
+        {
+          "id": "uni_clap_cheer",
+          "label": "👏 鼓掌喝彩围观",
+          "enLabel": "Clap & Applaud",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 58,
+            "maxH": 59,
+            "minW": 22,
+            "maxW": 26,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/uni_clap_cheer_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_uni_clap_cheer_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_uni_clap_cheer_NE.png"
+        },
+        {
+          "id": "rpg_sit_chair",
+          "label": "🪑 坐椅休息呼吸",
+          "enLabel": "Seated in Chair (Breathing)",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 48,
+            "maxH": 54,
+            "minW": 23,
+            "maxW": 23,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/rpg_sit_chair_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_rpg_sit_chair_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_rpg_sit_chair_NE.png"
+        },
+        {
+          "id": "rpg_forge_hammer",
+          "label": "🔨 铁匠挥锤锻造",
+          "enLabel": "Blacksmith Forge Hammer Strike",
+          "cat": "craft",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "handheld",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 54,
+            "maxH": 59,
+            "minW": 23,
+            "maxW": 28,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/rpg_forge_hammer_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_rpg_forge_hammer_SE.png"
+        },
+        {
+          "id": "rpg_write_alchemy",
+          "label": "🧪 学者执笔炼金",
+          "enLabel": "Scholar Writing & Inspecting Vial",
+          "cat": "craft",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "handheld",
+          "cell": 64,
+          "frames": 4,
+          "stats": {
+            "minH": 48,
+            "maxH": 54,
+            "minW": 24,
+            "maxW": 28,
+            "clipFrames": 0
+          },
+          "skeleton": "mannequins/actions/rpg_write_alchemy_skeleton.png",
+          "ref2CardSE": "mannequins/actions/cards/ref2_rpg_write_alchemy_SE.png",
+          "ref2CardNE": "mannequins/actions/cards/ref2_rpg_write_alchemy_NE.png"
+        }
+      ]
+    },
+    "oakhaven_96": {
+      "id": "oakhaven_96",
+      "name": "橡木港高精暖系 RPG",
+      "enName": "Oakhaven HiDPI (96×96)",
+      "cell": 96,
+      "footY": 87,
+      "headRatio": 0.34,
+      "targetH": "76–82px",
+      "ratio": "~3.0 头身",
+      "games": "Oakhaven · IsoForge HD-2D · Octopath Cozy-Heroic",
+      "styleNote": "HiDPI 96×96 黄金中大比例，1:1 匹配 128×64 等距地砖与 104px 建筑门洞，单张 4:3 2×4 卡片精确 10× 直出 8 帧",
+      "nb3Grid": [
+        224,
+        126
+      ],
+      "nb3CardSize1x4": [
+        2688,
+        1512
+      ],
+      "nb3Scale1x4": 12,
+      "nb3Grid2x4": [
+        240,
+        180
+      ],
+      "nb3CardSize2x4": [
+        2400,
+        1800
+      ],
+      "nb3Scale2x4": 10,
+      "locomotion": {
+        "iso8": {
+          "label": "等距 8 向 (Isometric 2:1)",
+          "enLabel": "Isometric 2:1 (8-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "SE",
+              "dirNum": 1,
+              "yaw": 45.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "NE",
+              "dirNum": 3,
+              "yaw": 135.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "NW",
+              "dirNum": 5,
+              "yaw": 225.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            },
+            {
+              "code": "SW",
+              "dirNum": 7,
+              "yaw": 315.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "SE",
+            "E",
+            "NE",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "oakhaven_96/iso8/idle.png",
+              "sheetSize": [
+                768,
+                768
+              ],
+              "stats": {
+                "minH": 78,
+                "maxH": 82,
+                "minW": 26,
+                "maxW": 30,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "oakhaven_96/iso8/cards/ref2_idle_S_h0.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_idle_SE_h0.png",
+                "E": "oakhaven_96/iso8/cards/ref2_idle_E_h0.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_idle_NE_h0.png",
+                "N": "oakhaven_96/iso8/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "oakhaven_96/iso8/cards/ref2_idle_S_h1.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_idle_SE_h1.png",
+                "E": "oakhaven_96/iso8/cards/ref2_idle_E_h1.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_idle_NE_h1.png",
+                "N": "oakhaven_96/iso8/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "oakhaven_96/iso8/cards/ref2_idle_S_2x4.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_idle_SE_2x4.png",
+                "E": "oakhaven_96/iso8/cards/ref2_idle_E_2x4.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_idle_NE_2x4.png",
+                "N": "oakhaven_96/iso8/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "oakhaven_96/iso8/walk.png",
+              "sheetSize": [
+                768,
+                768
+              ],
+              "stats": {
+                "minH": 76,
+                "maxH": 81,
+                "minW": 25,
+                "maxW": 38,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "oakhaven_96/iso8/cards/ref2_walk_S_h0.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_walk_SE_h0.png",
+                "E": "oakhaven_96/iso8/cards/ref2_walk_E_h0.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_walk_NE_h0.png",
+                "N": "oakhaven_96/iso8/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "oakhaven_96/iso8/cards/ref2_walk_S_h1.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_walk_SE_h1.png",
+                "E": "oakhaven_96/iso8/cards/ref2_walk_E_h1.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_walk_NE_h1.png",
+                "N": "oakhaven_96/iso8/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "oakhaven_96/iso8/cards/ref2_walk_S_2x4.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_walk_SE_2x4.png",
+                "E": "oakhaven_96/iso8/cards/ref2_walk_E_2x4.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_walk_NE_2x4.png",
+                "N": "oakhaven_96/iso8/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "oakhaven_96/iso8/run.png",
+              "sheetSize": [
+                768,
+                768
+              ],
+              "stats": {
+                "minH": 75,
+                "maxH": 81,
+                "minW": 27,
+                "maxW": 45,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "oakhaven_96/iso8/cards/ref2_run_S_h0.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_run_SE_h0.png",
+                "E": "oakhaven_96/iso8/cards/ref2_run_E_h0.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_run_NE_h0.png",
+                "N": "oakhaven_96/iso8/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "oakhaven_96/iso8/cards/ref2_run_S_h1.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_run_SE_h1.png",
+                "E": "oakhaven_96/iso8/cards/ref2_run_E_h1.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_run_NE_h1.png",
+                "N": "oakhaven_96/iso8/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "oakhaven_96/iso8/cards/ref2_run_S_2x4.png",
+                "SE": "oakhaven_96/iso8/cards/ref2_run_SE_2x4.png",
+                "E": "oakhaven_96/iso8/cards/ref2_run_E_2x4.png",
+                "NE": "oakhaven_96/iso8/cards/ref2_run_NE_2x4.png",
+                "N": "oakhaven_96/iso8/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        },
+        "topdown4": {
+          "label": "俯视 4 向 (Top-Down RPG)",
+          "enLabel": "3/4 Top-Down (4-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "E",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "oakhaven_96/topdown4/idle.png",
+              "sheetSize": [
+                768,
+                384
+              ],
+              "stats": {
+                "minH": 77,
+                "maxH": 79,
+                "minW": 26,
+                "maxW": 30,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "oakhaven_96/topdown4/cards/ref2_idle_S_h0.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_idle_E_h0.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "oakhaven_96/topdown4/cards/ref2_idle_S_h1.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_idle_E_h1.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "oakhaven_96/topdown4/cards/ref2_idle_S_2x4.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_idle_E_2x4.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_idle_N_2x4.png"
+              }
+            },
+            "walk": {
+              "sheet": "oakhaven_96/topdown4/walk.png",
+              "sheetSize": [
+                768,
+                384
+              ],
+              "stats": {
+                "minH": 74,
+                "maxH": 80,
+                "minW": 25,
+                "maxW": 34,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "oakhaven_96/topdown4/cards/ref2_walk_S_h0.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_walk_E_h0.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "oakhaven_96/topdown4/cards/ref2_walk_S_h1.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_walk_E_h1.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "oakhaven_96/topdown4/cards/ref2_walk_S_2x4.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_walk_E_2x4.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_walk_N_2x4.png"
+              }
+            },
+            "run": {
+              "sheet": "oakhaven_96/topdown4/run.png",
+              "sheetSize": [
+                768,
+                384
+              ],
+              "stats": {
+                "minH": 72,
+                "maxH": 80,
+                "minW": 27,
+                "maxW": 45,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "oakhaven_96/topdown4/cards/ref2_run_S_h0.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_run_E_h0.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "oakhaven_96/topdown4/cards/ref2_run_S_h1.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_run_E_h1.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": {
+                "S": "oakhaven_96/topdown4/cards/ref2_run_S_2x4.png",
+                "E": "oakhaven_96/topdown4/cards/ref2_run_E_2x4.png",
+                "N": "oakhaven_96/topdown4/cards/ref2_run_N_2x4.png"
+              }
+            }
+          }
+        }
+      },
+      "actionCount": 17,
+      "actions": [
+        {
+          "id": "uni_sleep_bed",
+          "label": "🛏️ 卧床睡觉呼吸",
+          "enLabel": "Sleep in Bed (Breathing)",
+          "cat": "sit",
+          "heightMode": "lie",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 36,
+            "maxH": 36,
+            "minW": 44,
+            "maxW": 44,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_sleep_bed_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_sleep_bed_SE.png"
+        },
+        {
+          "id": "uni_nap_desk",
+          "label": "💤 趴桌打盹小憩",
+          "enLabel": "Nap on Desk",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 59,
+            "maxH": 63,
+            "minW": 36,
+            "maxW": 37,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_nap_desk_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_nap_desk_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_nap_desk_NE.png"
+        },
+        {
+          "id": "uni_chat",
+          "label": "💬 面对面自然聊天",
+          "enLabel": "Casual Conversation",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 80,
+            "maxH": 81,
+            "minW": 29,
+            "maxW": 37,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_chat_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_chat_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_chat_NE.png"
+        },
+        {
+          "id": "uni_argue",
+          "label": "💢 争执吵架理论",
+          "enLabel": "Heated Argument",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 79,
+            "maxH": 82,
+            "minW": 29,
+            "maxW": 41,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_argue_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_argue_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_argue_NE.png"
+        },
+        {
+          "id": "uni_happy",
+          "label": "🎉 开心欢呼雀跃",
+          "enLabel": "Happy Cheer / Jump",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 76,
+            "maxH": 80,
+            "minW": 33,
+            "maxW": 37,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_happy_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_happy_SE.png"
+        },
+        {
+          "id": "uni_toast_tea",
+          "label": "🍵 坐桌碰茶敬茶",
+          "enLabel": "Seated Tea Toast",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "handheld",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 61,
+            "maxH": 76,
+            "minW": 33,
+            "maxW": 38,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_toast_tea_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_toast_tea_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_toast_tea_NE.png"
+        },
+        {
+          "id": "uni_eat_bowl",
+          "label": "🍚 坐桌端碗吃饭",
+          "enLabel": "Seated Eating Bowl",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "handheld",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 64,
+            "maxH": 73,
+            "minW": 32,
+            "maxW": 33,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_eat_bowl_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_eat_bowl_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_eat_bowl_NE.png"
+        },
+        {
+          "id": "uni_snack",
+          "label": "🍡 站立边逛边吃",
+          "enLabel": "Standing Snack",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "handheld",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 79,
+            "maxH": 81,
+            "minW": 26,
+            "maxW": 28,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_snack_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_snack_SE.png"
+        },
+        {
+          "id": "uni_surprised",
+          "label": "❗ 吃惊吓一跳",
+          "enLabel": "Surprised Startle",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 78,
+            "maxH": 80,
+            "minW": 31,
+            "maxW": 38,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_surprised_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_surprised_SE.png"
+        },
+        {
+          "id": "uni_sad_sigh",
+          "label": "😔 委屈叹气沮丧",
+          "enLabel": "Sad Sigh",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 71,
+            "maxH": 80,
+            "minW": 29,
+            "maxW": 34,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_sad_sigh_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_sad_sigh_SE.png"
+        },
+        {
+          "id": "uni_bow_greet",
+          "label": "🙏 江湖抱拳作揖",
+          "enLabel": "Respectful Bow / Salute",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 69,
+            "maxH": 80,
+            "minW": 30,
+            "maxW": 34,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_bow_greet_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_bow_greet_SE.png"
+        },
+        {
+          "id": "uni_wave_beckon",
+          "label": "👋 挥手招呼招客",
+          "enLabel": "Wave & Beckon",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 80,
+            "maxH": 81,
+            "minW": 27,
+            "maxW": 32,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_wave_beckon_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_wave_beckon_SE.png"
+        },
+        {
+          "id": "uni_stretch_yawn",
+          "label": "🥱 伸懒腰打哈欠",
+          "enLabel": "Stretch & Yawn",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 79,
+            "maxH": 82,
+            "minW": 32,
+            "maxW": 38,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_stretch_yawn_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_stretch_yawn_SE.png"
+        },
+        {
+          "id": "uni_clap_cheer",
+          "label": "👏 鼓掌喝彩围观",
+          "enLabel": "Clap & Applaud",
+          "cat": "idle",
+          "heightMode": "stand",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 80,
+            "maxH": 81,
+            "minW": 29,
+            "maxW": 35,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/uni_clap_cheer_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_uni_clap_cheer_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_uni_clap_cheer_NE.png"
+        },
+        {
+          "id": "rpg_sit_chair",
+          "label": "🪑 坐椅休息呼吸",
+          "enLabel": "Seated in Chair (Breathing)",
+          "cat": "sit",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "none",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 63,
+            "maxH": 75,
+            "minW": 34,
+            "maxW": 34,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/rpg_sit_chair_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_rpg_sit_chair_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_rpg_sit_chair_NE.png"
+        },
+        {
+          "id": "rpg_forge_hammer",
+          "label": "🔨 铁匠挥锤锻造",
+          "enLabel": "Blacksmith Forge Hammer Strike",
+          "cat": "craft",
+          "heightMode": "stand",
+          "dirs": 2,
+          "dirOrder": [
+            "SE",
+            "SW"
+          ],
+          "propScope": "handheld",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 74,
+            "maxH": 81,
+            "minW": 31,
+            "maxW": 40,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/rpg_forge_hammer_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_rpg_forge_hammer_SE.png"
+        },
+        {
+          "id": "rpg_write_alchemy",
+          "label": "🧪 学者执笔炼金",
+          "enLabel": "Scholar Writing & Inspecting Vial",
+          "cat": "craft",
+          "heightMode": "sit",
+          "dirs": 4,
+          "dirOrder": [
+            "SE",
+            "SW",
+            "NE",
+            "NW"
+          ],
+          "propScope": "handheld",
+          "cell": 96,
+          "frames": 4,
+          "stats": {
+            "minH": 64,
+            "maxH": 75,
+            "minW": 32,
+            "maxW": 38,
+            "clipFrames": 0
+          },
+          "skeleton": "oakhaven_96/actions/rpg_write_alchemy_skeleton.png",
+          "ref2CardSE": "oakhaven_96/actions/cards/ref2_rpg_write_alchemy_SE.png",
+          "ref2CardNE": "oakhaven_96/actions/cards/ref2_rpg_write_alchemy_NE.png"
+        }
       ]
     },
     "heroic_128": {
@@ -137,6 +2202,7 @@
       "enName": "Tall Heroic HD (128×128)",
       "cell": 128,
       "footY": 110,
+      "headRatio": 0.3,
       "targetH": "84–88px",
       "ratio": "~3.7 头身",
       "games": "高清战棋/火纹 · 八方旅人高精立绘 · 恶魔城/渎神动作像素",
@@ -145,7 +2211,272 @@
         256,
         144
       ],
-      "nb3Grid2x4": null
+      "nb3CardSize1x4": [
+        2560,
+        1440
+      ],
+      "nb3Scale1x4": 10,
+      "nb3Grid2x4": null,
+      "nb3CardSize2x4": null,
+      "nb3Scale2x4": null,
+      "locomotion": {
+        "iso8": {
+          "label": "等距 8 向 (Isometric 2:1)",
+          "enLabel": "Isometric 2:1 (8-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "SE",
+              "dirNum": 1,
+              "yaw": 45.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "NE",
+              "dirNum": 3,
+              "yaw": 135.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "NW",
+              "dirNum": 5,
+              "yaw": 225.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            },
+            {
+              "code": "SW",
+              "dirNum": 7,
+              "yaw": 315.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "SE",
+            "E",
+            "NE",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "heroic_128/iso8/idle.png",
+              "sheetSize": [
+                1024,
+                1024
+              ],
+              "stats": {
+                "minH": 84,
+                "maxH": 88,
+                "minW": 22,
+                "maxW": 28,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "heroic_128/iso8/cards/ref2_idle_S_h0.png",
+                "SE": "heroic_128/iso8/cards/ref2_idle_SE_h0.png",
+                "E": "heroic_128/iso8/cards/ref2_idle_E_h0.png",
+                "NE": "heroic_128/iso8/cards/ref2_idle_NE_h0.png",
+                "N": "heroic_128/iso8/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "heroic_128/iso8/cards/ref2_idle_S_h1.png",
+                "SE": "heroic_128/iso8/cards/ref2_idle_SE_h1.png",
+                "E": "heroic_128/iso8/cards/ref2_idle_E_h1.png",
+                "NE": "heroic_128/iso8/cards/ref2_idle_NE_h1.png",
+                "N": "heroic_128/iso8/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": null
+            },
+            "walk": {
+              "sheet": "heroic_128/iso8/walk.png",
+              "sheetSize": [
+                1024,
+                1024
+              ],
+              "stats": {
+                "minH": 81,
+                "maxH": 87,
+                "minW": 24,
+                "maxW": 38,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "heroic_128/iso8/cards/ref2_walk_S_h0.png",
+                "SE": "heroic_128/iso8/cards/ref2_walk_SE_h0.png",
+                "E": "heroic_128/iso8/cards/ref2_walk_E_h0.png",
+                "NE": "heroic_128/iso8/cards/ref2_walk_NE_h0.png",
+                "N": "heroic_128/iso8/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "heroic_128/iso8/cards/ref2_walk_S_h1.png",
+                "SE": "heroic_128/iso8/cards/ref2_walk_SE_h1.png",
+                "E": "heroic_128/iso8/cards/ref2_walk_E_h1.png",
+                "NE": "heroic_128/iso8/cards/ref2_walk_NE_h1.png",
+                "N": "heroic_128/iso8/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": null
+            },
+            "run": {
+              "sheet": "heroic_128/iso8/run.png",
+              "sheetSize": [
+                1024,
+                1024
+              ],
+              "stats": {
+                "minH": 79,
+                "maxH": 87,
+                "minW": 27,
+                "maxW": 50,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "heroic_128/iso8/cards/ref2_run_S_h0.png",
+                "SE": "heroic_128/iso8/cards/ref2_run_SE_h0.png",
+                "E": "heroic_128/iso8/cards/ref2_run_E_h0.png",
+                "NE": "heroic_128/iso8/cards/ref2_run_NE_h0.png",
+                "N": "heroic_128/iso8/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "heroic_128/iso8/cards/ref2_run_S_h1.png",
+                "SE": "heroic_128/iso8/cards/ref2_run_SE_h1.png",
+                "E": "heroic_128/iso8/cards/ref2_run_E_h1.png",
+                "NE": "heroic_128/iso8/cards/ref2_run_NE_h1.png",
+                "N": "heroic_128/iso8/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": null
+            }
+          }
+        },
+        "topdown4": {
+          "label": "俯视 4 向 (Top-Down RPG)",
+          "enLabel": "3/4 Top-Down (4-Dir)",
+          "dirs": [
+            {
+              "code": "S",
+              "dirNum": 0,
+              "yaw": 0.0
+            },
+            {
+              "code": "E",
+              "dirNum": 2,
+              "yaw": 90.0
+            },
+            {
+              "code": "N",
+              "dirNum": 4,
+              "yaw": 180.0
+            },
+            {
+              "code": "W",
+              "dirNum": 6,
+              "yaw": 270.0
+            }
+          ],
+          "canonicalDirs": [
+            "S",
+            "E",
+            "N"
+          ],
+          "cycles": {
+            "idle": {
+              "sheet": "heroic_128/topdown4/idle.png",
+              "sheetSize": [
+                1024,
+                512
+              ],
+              "stats": {
+                "minH": 82,
+                "maxH": 85,
+                "minW": 22,
+                "maxW": 28,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "heroic_128/topdown4/cards/ref2_idle_S_h0.png",
+                "E": "heroic_128/topdown4/cards/ref2_idle_E_h0.png",
+                "N": "heroic_128/topdown4/cards/ref2_idle_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "heroic_128/topdown4/cards/ref2_idle_S_h1.png",
+                "E": "heroic_128/topdown4/cards/ref2_idle_E_h1.png",
+                "N": "heroic_128/topdown4/cards/ref2_idle_N_h1.png"
+              },
+              "cards2x4": null
+            },
+            "walk": {
+              "sheet": "heroic_128/topdown4/walk.png",
+              "sheetSize": [
+                1024,
+                512
+              ],
+              "stats": {
+                "minH": 79,
+                "maxH": 85,
+                "minW": 24,
+                "maxW": 35,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "heroic_128/topdown4/cards/ref2_walk_S_h0.png",
+                "E": "heroic_128/topdown4/cards/ref2_walk_E_h0.png",
+                "N": "heroic_128/topdown4/cards/ref2_walk_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "heroic_128/topdown4/cards/ref2_walk_S_h1.png",
+                "E": "heroic_128/topdown4/cards/ref2_walk_E_h1.png",
+                "N": "heroic_128/topdown4/cards/ref2_walk_N_h1.png"
+              },
+              "cards2x4": null
+            },
+            "run": {
+              "sheet": "heroic_128/topdown4/run.png",
+              "sheetSize": [
+                1024,
+                512
+              ],
+              "stats": {
+                "minH": 77,
+                "maxH": 86,
+                "minW": 27,
+                "maxW": 50,
+                "clipFrames": 0
+              },
+              "cardsH0": {
+                "S": "heroic_128/topdown4/cards/ref2_run_S_h0.png",
+                "E": "heroic_128/topdown4/cards/ref2_run_E_h0.png",
+                "N": "heroic_128/topdown4/cards/ref2_run_N_h0.png"
+              },
+              "cardsH1": {
+                "S": "heroic_128/topdown4/cards/ref2_run_S_h1.png",
+                "E": "heroic_128/topdown4/cards/ref2_run_E_h1.png",
+                "N": "heroic_128/topdown4/cards/ref2_run_N_h1.png"
+              },
+              "cards2x4": null
+            }
+          }
+        }
+      }
     }
+  },
+  "audit": {
+    "clipFrames": 0,
+    "clampedSlots": 0,
+    "seamTouches": 0,
+    "cardsBuilt": 386
   }
 }
