@@ -5,6 +5,7 @@
     "iso8": {
       "label": "Isometric 2:1 (8-Dir)",
       "enLabel": "Isometric 2:1 (8-Dir)",
+      "ruLabel": "Изометрия 2:1 (8 направлений)",
       "dirs": [
         {
           "code": "S",
@@ -47,12 +48,12 @@
           "yaw": 315.0
         }
       ],
-      "canonicalCount": 5,
-      "ruLabel": "Изометрия 2:1 (8 направлений)"
+      "canonicalCount": 5
     },
     "topdown4": {
       "label": "3/4 Top-Down (4-Dir)",
       "enLabel": "3/4 Top-Down (4-Dir)",
+      "ruLabel": "Вид сверху 3/4 RPG (4 направления)",
       "dirs": [
         {
           "code": "S",
@@ -75,8 +76,7 @@
           "yaw": 270.0
         }
       ],
-      "canonicalCount": 3,
-      "ruLabel": "Вид сверху 3/4 RPG (4 направления)"
+      "canonicalCount": 3
     }
   },
   "archetypes": {
@@ -113,6 +113,7 @@
         "iso8": {
           "label": "Isometric 2:1 (8-Dir)",
           "enLabel": "Isometric 2:1 (8-Dir)",
+          "ruLabel": "Изометрия 2:1 (8 направлений)",
           "dirs": [
             {
               "code": "S",
@@ -207,7 +208,7 @@
               "stats": {
                 "minH": 22,
                 "maxH": 25,
-                "minW": 11,
+                "minW": 12,
                 "maxW": 15,
                 "clipFrames": 0
               },
@@ -268,12 +269,12 @@
                 "N": "chibi_32/iso8/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Изометрия 2:1 (8 направлений)"
+          }
         },
         "topdown4": {
           "label": "3/4 Top-Down (4-Dir)",
           "enLabel": "3/4 Top-Down (4-Dir)",
+          "ruLabel": "Вид сверху 3/4 RPG (4 направления)",
           "dirs": [
             {
               "code": "S",
@@ -338,10 +339,10 @@
                 128
               ],
               "stats": {
-                "minH": 23,
+                "minH": 22,
                 "maxH": 25,
                 "minW": 12,
-                "maxW": 13,
+                "maxW": 14,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -369,7 +370,7 @@
               "stats": {
                 "minH": 21,
                 "maxH": 25,
-                "minW": 12,
+                "minW": 11,
                 "maxW": 16,
                 "clipFrames": 0
               },
@@ -389,8 +390,7 @@
                 "N": "chibi_32/topdown4/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Вид сверху 3/4 RPG (4 направления)"
+          }
         }
       },
       "ruName": "Чиби мини (32×32)",
@@ -431,6 +431,7 @@
         "iso8": {
           "label": "Isometric 2:1 (8-Dir)",
           "enLabel": "Isometric 2:1 (8-Dir)",
+          "ruLabel": "Изометрия 2:1 (8 направлений)",
           "dirs": [
             {
               "code": "S",
@@ -491,7 +492,7 @@
                 "minH": 34,
                 "maxH": 36,
                 "minW": 14,
-                "maxW": 16,
+                "maxW": 18,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -560,7 +561,7 @@
               "stats": {
                 "minH": 31,
                 "maxH": 35,
-                "minW": 14,
+                "minW": 15,
                 "maxW": 22,
                 "clipFrames": 0
               },
@@ -586,12 +587,12 @@
                 "N": "cozy_48/iso8/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Изометрия 2:1 (8 направлений)"
+          }
         },
         "topdown4": {
           "label": "3/4 Top-Down (4-Dir)",
           "enLabel": "3/4 Top-Down (4-Dir)",
+          "ruLabel": "Вид сверху 3/4 RPG (4 направления)",
           "dirs": [
             {
               "code": "S",
@@ -630,7 +631,7 @@
                 "minH": 33,
                 "maxH": 35,
                 "minW": 14,
-                "maxW": 16,
+                "maxW": 18,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -656,10 +657,10 @@
                 192
               ],
               "stats": {
-                "minH": 32,
+                "minH": 31,
                 "maxH": 34,
                 "minW": 15,
-                "maxW": 17,
+                "maxW": 18,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -687,7 +688,7 @@
               "stats": {
                 "minH": 30,
                 "maxH": 35,
-                "minW": 14,
+                "minW": 15,
                 "maxW": 22,
                 "clipFrames": 0
               },
@@ -707,8 +708,7 @@
                 "N": "cozy_48/topdown4/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Вид сверху 3/4 RPG (4 направления)"
+          }
         }
       },
       "ruName": "Уютная инди-RPG (48×48)",
@@ -749,6 +749,7 @@
         "iso8": {
           "label": "Isometric 2:1 (8-Dir)",
           "enLabel": "Isometric 2:1 (8-Dir)",
+          "ruLabel": "Изометрия 2:1 (8 направлений)",
           "dirs": [
             {
               "code": "S",
@@ -843,8 +844,8 @@
               "stats": {
                 "minH": 55,
                 "maxH": 59,
-                "minW": 19,
-                "maxW": 28,
+                "minW": 20,
+                "maxW": 27,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -877,8 +878,8 @@
               ],
               "stats": {
                 "minH": 54,
-                "maxH": 59,
-                "minW": 21,
+                "maxH": 58,
+                "minW": 20,
                 "maxW": 32,
                 "clipFrames": 0
               },
@@ -904,12 +905,12 @@
                 "N": "studio_64/iso8/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Изометрия 2:1 (8 направлений)"
+          }
         },
         "topdown4": {
           "label": "3/4 Top-Down (4-Dir)",
           "enLabel": "3/4 Top-Down (4-Dir)",
+          "ruLabel": "Вид сверху 3/4 RPG (4 направления)",
           "dirs": [
             {
               "code": "S",
@@ -974,9 +975,9 @@
                 256
               ],
               "stats": {
-                "minH": 54,
+                "minH": 53,
                 "maxH": 58,
-                "minW": 19,
+                "minW": 20,
                 "maxW": 26,
                 "clipFrames": 0
               },
@@ -1005,7 +1006,7 @@
               "stats": {
                 "minH": 53,
                 "maxH": 58,
-                "minW": 21,
+                "minW": 20,
                 "maxW": 32,
                 "clipFrames": 0
               },
@@ -1025,8 +1026,7 @@
                 "N": "studio_64/topdown4/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Вид сверху 3/4 RPG (4 направления)"
+          }
         }
       },
       "actionCount": 618,
@@ -38908,6 +38908,7 @@
         "iso8": {
           "label": "Isometric 2:1 (8-Dir)",
           "enLabel": "Isometric 2:1 (8-Dir)",
+          "ruLabel": "Изометрия 2:1 (8 направлений)",
           "dirs": [
             {
               "code": "S",
@@ -38968,7 +38969,7 @@
                 "minH": 78,
                 "maxH": 82,
                 "minW": 26,
-                "maxW": 30,
+                "maxW": 32,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -39003,7 +39004,7 @@
                 "minH": 76,
                 "maxH": 81,
                 "minW": 25,
-                "maxW": 38,
+                "maxW": 35,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -39037,7 +39038,7 @@
               "stats": {
                 "minH": 75,
                 "maxH": 81,
-                "minW": 27,
+                "minW": 26,
                 "maxW": 45,
                 "clipFrames": 0
               },
@@ -39063,12 +39064,12 @@
                 "N": "oakhaven_96/iso8/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Изометрия 2:1 (8 направлений)"
+          }
         },
         "topdown4": {
           "label": "3/4 Top-Down (4-Dir)",
           "enLabel": "3/4 Top-Down (4-Dir)",
+          "ruLabel": "Вид сверху 3/4 RPG (4 направления)",
           "dirs": [
             {
               "code": "S",
@@ -39107,7 +39108,7 @@
                 "minH": 77,
                 "maxH": 79,
                 "minW": 26,
-                "maxW": 30,
+                "maxW": 32,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -39134,8 +39135,8 @@
               ],
               "stats": {
                 "minH": 74,
-                "maxH": 80,
-                "minW": 25,
+                "maxH": 79,
+                "minW": 26,
                 "maxW": 34,
                 "clipFrames": 0
               },
@@ -39163,8 +39164,8 @@
               ],
               "stats": {
                 "minH": 72,
-                "maxH": 80,
-                "minW": 27,
+                "maxH": 79,
+                "minW": 26,
                 "maxW": 45,
                 "clipFrames": 0
               },
@@ -39184,8 +39185,7 @@
                 "N": "oakhaven_96/topdown4/cards/ref2_run_N_2x4.png"
               }
             }
-          },
-          "ruLabel": "Вид сверху 3/4 RPG (4 направления)"
+          }
         }
       },
       "actionCount": 618,
@@ -77061,6 +77061,7 @@
         "iso8": {
           "label": "Isometric 2:1 (8-Dir)",
           "enLabel": "Isometric 2:1 (8-Dir)",
+          "ruLabel": "Изометрия 2:1 (8 направлений)",
           "dirs": [
             {
               "code": "S",
@@ -77150,7 +77151,7 @@
                 "minH": 81,
                 "maxH": 87,
                 "minW": 24,
-                "maxW": 38,
+                "maxW": 34,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -77178,8 +77179,8 @@
               "stats": {
                 "minH": 79,
                 "maxH": 87,
-                "minW": 27,
-                "maxW": 50,
+                "minW": 25,
+                "maxW": 49,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -77198,12 +77199,12 @@
               },
               "cards2x4": null
             }
-          },
-          "ruLabel": "Изометрия 2:1 (8 направлений)"
+          }
         },
         "topdown4": {
           "label": "3/4 Top-Down (4-Dir)",
           "enLabel": "3/4 Top-Down (4-Dir)",
+          "ruLabel": "Вид сверху 3/4 RPG (4 направления)",
           "dirs": [
             {
               "code": "S",
@@ -77267,7 +77268,7 @@
                 "minH": 79,
                 "maxH": 85,
                 "minW": 24,
-                "maxW": 35,
+                "maxW": 34,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -77291,8 +77292,8 @@
               "stats": {
                 "minH": 77,
                 "maxH": 86,
-                "minW": 27,
-                "maxW": 50,
+                "minW": 25,
+                "maxW": 49,
                 "clipFrames": 0
               },
               "cardsH0": {
@@ -77307,8 +77308,7 @@
               },
               "cards2x4": null
             }
-          },
-          "ruLabel": "Вид сверху 3/4 RPG (4 направления)"
+          }
         }
       },
       "ruName": "Высокий героический HD (128×128)",

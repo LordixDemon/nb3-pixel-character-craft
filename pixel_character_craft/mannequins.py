@@ -93,6 +93,7 @@ def build_locomotion_frame(
     upper_bob = 0.0
     hip_sway = 0.0
     lean_deg = 0.0
+    head_lean_deg = 0.0
     twist_deg = 0.0
     l_leg_fwd = r_leg_fwd = 0.0
     l_foot_lift = r_foot_lift = 0.0
@@ -123,9 +124,11 @@ def build_locomotion_frame(
         bob = float(cfg["walk_bob"]) * WALK_BOB_TABLE[pr]
         hip_bob = bob
         upper_bob = bob
-        hip_sway = -0.55 * (cfg["cell"] / 64.0) * math.sin(ang)
-        lean_deg = 3.5 + 1.2 * math.cos(2.0 * ang)
-        twist_deg = 10.5 * s_r
+        # V5.3: Zero lateral hip_sway & decoupled head_lean_deg so head/eyes stay 0.00px rock-steady horizontally
+        hip_sway = 0.0
+        lean_deg = 3.2 + 1.0 * math.cos(2.0 * ang)
+        head_lean_deg = 3.2 * 0.45
+        twist_deg = 5.5 * s_r
         fs = float(cfg.get("front_stride_scale", 0.88))
         fl = float(cfg.get("front_lift_scale", 0.92))
         stride = float(cfg["walk_stride"]) * (fs if dir_code_num in (0, 4) else 1.0)
@@ -136,15 +139,18 @@ def build_locomotion_frame(
         l_foot_lift = lift_amp * WALK_LIFT_TABLE[pl]
         r_toe_pitch = WALK_PITCH_TABLE[pr]
         l_toe_pitch = WALK_PITCH_TABLE[pl]
+        # V5.2: Natural relaxed curved-elbow asymmetric arm swing (0.72x back-swing, 16..38 deg elbow curve)
         arm_amp = float(cfg["walk_arm_amp"])
-        r_arm_swing = -arm_amp * math.cos(ang)
-        l_arm_swing = -arm_amp * math.cos(ang + math.pi)
-        ang_lag = ang - (2.0 * math.pi * 0.75 / 8.0)
-        r_fwd_lag = max(0.0, -math.cos(ang_lag))
-        l_fwd_lag = max(0.0, math.cos(ang_lag))
-        r_elbow_bend = 8.0 + 16.0 * r_fwd_lag
-        l_elbow_bend = 8.0 + 16.0 * l_fwd_lag
-        arm_out = 0.55 * (cfg["cell"] / 64.0) * float(cfg.get("arm_out_mult", 1.0))
+        r_raw = -math.cos(ang)
+        l_raw = -math.cos(ang + math.pi)
+        r_arm_swing = arm_amp * (r_raw if r_raw >= 0.0 else r_raw * 0.72)
+        l_arm_swing = arm_amp * (l_raw if l_raw >= 0.0 else l_raw * 0.72)
+        ang_lag = ang - (2.0 * math.pi * 0.45 / 8.0)
+        r_fwd_curve = 0.5 - 0.5 * math.cos(ang_lag)
+        l_fwd_curve = 0.5 + 0.5 * math.cos(ang_lag)
+        r_elbow_bend = 16.0 + 22.0 * r_fwd_curve
+        l_elbow_bend = 16.0 + 22.0 * l_fwd_curve
+        arm_out = 0.75 * (cfg["cell"] / 64.0) * float(cfg.get("arm_out_mult", 1.0))
 
     elif kind == "run":
         use_inline_foot = True
@@ -154,6 +160,7 @@ def build_locomotion_frame(
         hip_bob = bob
         upper_bob = bob
         lean_deg = float(cfg["run_lean"]) + 2.5 * math.cos(2.0 * ang)
+        head_lean_deg = float(cfg["run_lean"]) * 0.45
         twist_deg = 16.0 * s_r
         fs_r = min(0.84, float(cfg.get("front_stride_scale", 0.84)) + 0.08)
         fl_r = min(0.95, float(cfg.get("front_lift_scale", 0.95)) + 0.08)
@@ -190,7 +197,7 @@ def build_locomotion_frame(
         p = rot_y_local(pt[0], pt[1], pt[2], piv[0], piv[1], piv[2], twist_deg) if apply_twist else pt
         return rot_x_local(p[0], p[1], p[2], piv[0], piv[1], piv[2], lean_deg)
 
-    head_c = rot_x_local(hip_sway * 0.65, head_y_base + upper_bob, hip_z, piv[0], piv[1], piv[2], lean_deg * 0.45)
+    head_c = rot_x_local(0.0, head_y_base + upper_bob, hip_z, 0.0, hip_y, hip_z, head_lean_deg)
     waist_c = xform_torso((hip_sway, waist_y_base + upper_bob * 0.5, hip_z), apply_twist=False)
     chest_c = xform_torso((hip_sway, chest_y_base + upper_bob, hip_z), apply_twist=False)
 
@@ -223,8 +230,9 @@ def build_locomotion_frame(
         r1 = math.radians(swing_deg + lean_deg * 0.30)
         el = (sh[0] + side_sign * arm_out, sh[1] - upper_arm * math.cos(r1), sh[2] + upper_arm * math.sin(r1))
         r2 = r1 + math.radians(elbow_deg)
+        # V5.2: Keep hand naturally outside the hip/thigh silhouette (never tuck inward across groin)
         hand = (
-            el[0] - side_sign * 0.25 * (cfg["cell"] / 64.0),
+            el[0] + side_sign * 0.15 * (cfg["cell"] / 64.0),
             el[1] - fore_arm * math.cos(r2),
             el[2] + fore_arm * math.sin(r2),
         )

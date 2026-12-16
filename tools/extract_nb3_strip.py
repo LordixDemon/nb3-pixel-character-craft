@@ -25,6 +25,9 @@ from pixel_character_craft.color import (
     srgb_to_oklab,
 )
 from pixel_character_craft.extract import (
+    _detect_native_period,
+    align_strip_head_x_integer,
+    detect_native_period,
     extract_strip,
     find_global_phase,
     find_slot_phase_2d,
@@ -63,6 +66,21 @@ def extract_4_frames(
     )
 
 
+def extract_4_frames_auto_pitch(
+    img_path: str | Path,
+    archetype: str,
+    out_strip_path: str | Path | None = None,
+) -> dict[str, Any]:
+    return extract_strip(
+        img_path=img_path,
+        archetype=archetype,
+        layout="1x4",
+        auto_pitch=True,
+        out_strip_path=out_strip_path,
+        emit_qc_json=False,
+    )
+
+
 def extract_8_frames_2x4(
     img_path: str | Path,
     archetype: str,
@@ -90,8 +108,12 @@ __all__ = [
     "ARCH_GRID_2X4",
     "OAKHAVEN_PALETTE_64",
     "SKILL_ROOT",
+    "_detect_native_period",
+    "align_strip_head_x_integer",
     "apply_gentle_palette_lock",
+    "detect_native_period",
     "extract_4_frames",
+    "extract_4_frames_auto_pitch",
     "extract_8_frames_2x4",
     "extract_emissive_glow",
     "extract_strip",

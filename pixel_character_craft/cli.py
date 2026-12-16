@@ -59,6 +59,15 @@ def _add_extract_parser(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--input", required=True, help="Raw NB3 image path (4:3 2x4 or 16:9 1x4)")
     p.add_argument("--archetype", required=True, choices=ALL_ARCHETYPES)
     p.add_argument("--layout", default="auto", choices=["auto", "2x4", "1x4"])
+    p.add_argument(
+        "--auto-pitch",
+        action="store_true",
+        help=(
+            "Auto-detect native virtual-pixel pitch via gradient autocorrelation + top-45%% head integer X-lock "
+            "with flat-ground foot lock per frame (ideal for grounded idle/walk/run cycles; use default extraction "
+            "when preserving airborne vertical lift in jump strips)"
+        ),
+    )
     p.add_argument("--output", required=True, help="Output transparent sprite strip PNG")
     p.add_argument("--ref2", default=None, help="Legacy optional flag (accepted for CLI compatibility)")
     p.add_argument("--outline-hex", default=None, help="Optional warm contour hex (e.g. 3B2D36)")
@@ -225,6 +234,15 @@ def run_extract_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--input", required=True)
     ap.add_argument("--archetype", required=True, choices=ALL_ARCHETYPES)
     ap.add_argument("--layout", default="auto", choices=["auto", "2x4", "1x4"])
+    ap.add_argument(
+        "--auto-pitch",
+        action="store_true",
+        help=(
+            "Auto-detect native virtual-pixel pitch via gradient autocorrelation + top-45%% head integer X-lock "
+            "with flat-ground foot lock per frame (ideal for grounded idle/walk/run cycles; use default extraction "
+            "when preserving airborne vertical lift in jump strips)"
+        ),
+    )
     ap.add_argument("--output", required=True)
     ap.add_argument("--ref2", default=None)
     ap.add_argument("--outline-hex", default=None)
@@ -243,6 +261,7 @@ def run_extract_cli(argv: list[str] | None = None) -> int:
         img_path=args.input,
         archetype=args.archetype,
         layout=args.layout,
+        auto_pitch=args.auto_pitch,
         out_strip_path=args.output,
         outline_hex=args.outline_hex,
         palette_lock=args.palette_lock,
@@ -390,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
             img_path=args.input,
             archetype=args.archetype,
             layout=args.layout,
+            auto_pitch=args.auto_pitch,
             out_strip_path=args.output,
             outline_hex=args.outline_hex,
             palette_lock=args.palette_lock,

@@ -20,7 +20,11 @@ from .specs import (
     COL_OUTLINE,
     PID_CHEST,
     PID_HEAD,
+    PID_L_ARM,
+    PID_L_LEG,
     PID_NECK,
+    PID_R_ARM,
+    PID_R_LEG,
     PID_WAIST,
 )
 
@@ -227,6 +231,30 @@ class PixelZCanvas:
             )
             limb_sep = diff_part & (~chest_waist) & (z_nb > self.zbuf + dz_thr)
             crease |= head_chin | limb_sep
+
+        # V5.3 Front (S=0) & Back (N=4) symmetric 1px arm-torso & inner-thigh crease seams
+        # (implemented strictly with zero-padded shift_2d so edge pixels NEVER wrap around!)
+        if dir_code_num in (0, 4):
+            chest_ys = np.where(self.pbuf == PID_CHEST)[0]
+            if len(chest_ys) > 0:
+                sh_cut = int(chest_ys.min()) + max(1, int(round(2.0 * cfg["cell"] / 64.0)))
+                torso_m = (self.pbuf == PID_CHEST) | (self.pbuf == PID_WAIST)
+                arm_m = (self.pbuf == PID_R_ARM) | (self.pbuf == PID_L_ARM)
+                yy = np.arange(self.h)[:, None]
+                arm_seams = np.zeros((self.h, self.w), dtype=bool)
+                for dx_a in (-1, 1):
+                    nb_arm = shift_2d(arm_m, 0, dx_a, False)
+                    nb_cr = shift_2d(crease, 0, dx_a, False)
+                    arm_seams |= torso_m & nb_arm & (yy >= sh_cut) & (~crease) & (~nb_cr)
+                crease |= arm_seams
+
+            r_leg_m = self.pbuf == PID_R_LEG
+            leg_seams = np.zeros((self.h, self.w), dtype=bool)
+            for dx_l in (-1, 1):
+                nb_r = shift_2d(r_leg_m, 0, dx_l, False)
+                nb_cr = shift_2d(crease, 0, dx_l, False)
+                leg_seams |= (self.pbuf == PID_L_LEG) & nb_r & (~crease) & (~nb_cr)
+            crease |= leg_seams
 
         # Remove isolated 1px orphan crease specks (zero-padded 8-neighbors)
         dark_union = outer_ring | crease

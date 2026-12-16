@@ -20,11 +20,14 @@ from pixel_character_craft.color import (
     remove_magenta_and_despill,
 )
 from pixel_character_craft.extract import (
+    _detect_native_period,
     _place_crop_in_isolated_cell,
+    align_strip_head_x_integer,
     extract_strip,
     prune_slot_slivers,
     rgb_medoid_3x3,
 )
+from pixel_character_craft.raster import shift_2d
 from pixel_character_craft.specs import ARCH_GRID_2X4
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -246,3 +249,168 @@ def test_p1_5_extract_sanity_checks_bare_filename_fresh_stats_and_strict(tmp_pat
         text=True,
     )
     assert proc.returncode == 2
+
+
+@pytest.mark.parametrize("true_p", [4.0, 6.0, 8.0, 12.0])
+def test_v2_detect_native_period_synthetic_pitches(true_p: float) -> None:
+    """V2 Native-Pitch Detector recovers exact synthetic virtual-pixel periods (4, 6, 8, 12px)."""
+    rng = np.random.default_rng(int(true_p * 100))
+    block_vals = rng.integers(20, 235, size=(40, 3), dtype=np.uint8)
+    row = np.repeat(block_vals, int(true_p), axis=0)
+    grad = np.abs(np.diff(row.astype(np.float32), axis=0)).mean(axis=-1)
+    est = _detect_native_period(grad, max(2.0, true_p * 0.75), true_p * 1.35, n=241)
+    assert abs(est - true_p) <= 0.05, f"Expected period {true_p}, got {est}"
+
+    # Flat/zero gradient falls back gracefully to default_p
+    assert _detect_native_period(np.zeros(64, dtype=np.float32), 4.0, 10.0, default_p=7.5) == pytest.approx(7.5)
+
+
+def test_v2_align_strip_head_x_integer_recovers_jitter_and_no_wraparound() -> None:
+    """
+    Top-45% Head Integer X-Lock:
+      - Eliminates known integer horizontal jitter [-2, +1, +2] across F2..F4.
+      - Uses strictly zero-padded `shift_2d` (pixels near col 0/cell-1 NEVER wrap around!).
+    """
+    cell = 64
+    base = np.zeros((cell, cell, 4), dtype=np.uint8)
+    # Distinct head block (y=8..28, x=22..42) with asymmetric highlight + eyes
+    base[8:28, 22:42, :3] = (196, 154, 128)
+    base[8:28, 22:42, 3] = 255
+    base[14:18, 26:28, :3] = (20, 20, 24)
+    base[14:18, 35:37, :3] = (20, 20, 24)
+    base[10:13, 24:30, :3] = (242, 206, 128)
+    # Body block (y=28..56, x=24..40)
+    base[28:56, 24:40, :3] = (72, 112, 152)
+    base[28:56, 24:40, 3] = 255
+
+    jitters = [0, -2, +1, +2]
+    strip = np.zeros((cell, cell * 4, 4), dtype=np.uint8)
+    for fi, jx in enumerate(jitters):
+        fr = shift_2d(base, 0, jx, 0)
+        # Add an edge pixel at col 0 on frame 1 (which will shift right by +2)
+        # and at col 63 on frame 3 (which will shift left by -2) to verify zero wrap-around!
+        if fi == 1:
+            fr[50, 0] = (255, 255, 255, 255)
+        if fi == 3:
+            fr[50, cell - 1] = (255, 255, 255, 255)
+        strip[:, fi * cell : (fi + 1) * cell] = fr
+
+    aligned, dxs = align_strip_head_x_integer(strip, cell)
+    assert dxs == [0, 2, -1, -2]
+
+    # Frame 3 shifted by -2: right-most 2 cols (62, 63) must be transparent (zero wrap-around!)
+    f3 = aligned[:, 3 * cell : 4 * cell]
+    assert int((f3[:, cell - 2 :, 3] > 0).sum()) == 0
+    # Frame 1 shifted by +2: left-most 2 cols (0, 1) must be transparent (zero wrap-around!)
+    f1 = aligned[:, cell : 2 * cell]
+    assert int((f1[:, :2, 3] > 0).sum()) == 0
+
+
+def test_v2_auto_pitch_extract_across_studio64_oakhaven96_heroic128_and_drifted_pitch(tmp_path: Path) -> None:
+    """
+    End-to-end V2 `--auto-pitch` verification:
+      1. Works cleanly across `studio_64`, `oakhaven_96` (1x4 & 2x4), and `heroic_128` without
+         ever truncating height to 62px (`oakhaven_96` >= 75px, `heroic_128` >= 80px).
+      2. Recovers true pitch (`11.0px`) on a pitch-drifted `oakhaven_96` card (nominal `12.0px`),
+         locks head X across frames, and preserves Oakhaven violet `(144, 102, 160)` via `color.py`.
+      3. CLI `--auto-pitch` and `tools/extract_nb3_strip.py` shim both work cleanly.
+    """
+    # 1) Canonical cards across studio_64, oakhaven_96 (1x4 + 2x4), heroic_128
+    for aid, rel_card, min_expected_h, expected_pitch in (
+        ("studio_64", "mannequins/studio_64/iso8/cards/ref2_walk_SE_h0.png", 54, 16.0),
+        ("oakhaven_96", "mannequins/oakhaven_96/iso8/cards/ref2_walk_SE_h0.png", 75, 12.0),
+        ("oakhaven_96", "mannequins/oakhaven_96/iso8/cards/ref2_walk_SE_2x4.png", 75, 10.0),
+        ("heroic_128", "mannequins/heroic_128/iso8/cards/ref2_walk_SE_h0.png", 80, 10.0),
+    ):
+        rep = extract_strip(REPO_ROOT / rel_card, aid, layout="auto", auto_pitch=True, emit_qc_json=False)
+        assert rep["autoPitch"] is True
+        assert rep["pass"] is True
+        assert rep["minH"] >= min_expected_h, f"{aid} auto-pitch truncated height: {rep['minH']}"
+        assert abs(rep["nativePitch"][0] - expected_pitch) <= 0.15
+        assert abs(rep["nativePitch"][1] - expected_pitch) <= 0.15
+
+    # 2) Drifted-pitch oakhaven_96 1x4 card (true pitch = 11.0px vs nominal 12.0px) + protected violet
+    sheet = Image.open(REPO_ROOT / "mannequins" / "oakhaven_96" / "iso8" / "walk.png").convert("RGBA")
+    canvas = Image.new("RGB", (2688, 1512), (255, 0, 255))
+    slot_w = 2688 // 4
+    true_pitch = 11
+    protected_violet = (144, 102, 160)
+    for f in range(4):
+        fr = sheet.crop((f * 96, 96, (f + 1) * 96, 192))
+        fr_arr = np.array(fr)
+        # Paint a 3x3 protected violet tunic patch inside the torso
+        ys, xs = np.where(fr_arr[..., 3] > 0)
+        x0, x1, y0, y1 = int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+        cy, cx = (y0 + y1) // 2, (x0 + x1) // 2
+        fr_arr[cy - 1 : cy + 2, cx - 1 : cx + 2] = (*protected_violet, 255)
+        bg = Image.new("RGBA", (96, 96), (255, 0, 255, 255))
+        comp = Image.alpha_composite(bg, Image.fromarray(fr_arr, "RGBA")).convert("RGB")
+        sub = comp.crop((x0, y0, x1 + 1, y1 + 1))
+        sub_up = sub.resize((sub.width * true_pitch, sub.height * true_pitch), Image.NEAREST)
+        jitter = [0, 1, -1, 0][f] * true_pitch
+        px = f * slot_w + slot_w // 2 - sub_up.width // 2 + jitter
+        py = 1350 - sub_up.height
+        canvas.paste(sub_up, (px, py))
+
+    drifted_card = tmp_path / "drifted_oak96_11px.png"
+    drifted_out = tmp_path / "drifted_oak96_out.png"
+    canvas.save(drifted_card)
+
+    rep_drift = extract_strip(
+        drifted_card,
+        "oakhaven_96",
+        layout="1x4",
+        auto_pitch=True,
+        out_strip_path=drifted_out,
+        emit_qc_json=False,
+    )
+    assert rep_drift["autoPitch"] is True
+    assert rep_drift["pass"] is True
+    assert abs(rep_drift["nativePitch"][0] - 11.0) <= 0.15
+    assert abs(rep_drift["nativePitch"][1] - 11.0) <= 0.15
+    assert rep_drift["minH"] >= 75
+
+    out_arr = np.array(Image.open(drifted_out).convert("RGBA"))
+    violet_hits = (
+        (out_arr[..., 3] == 255)
+        & (out_arr[..., 0] == protected_violet[0])
+        & (out_arr[..., 1] == protected_violet[1])
+        & (out_arr[..., 2] == protected_violet[2])
+    )
+    assert int(violet_hits.sum()) >= 12, "Protected Oakhaven violet must survive auto-pitch chroma-key!"
+
+    # 3) CLI `--auto-pitch` smoke test + tools shim
+    cli_out = tmp_path / "cli_auto_pitch.png"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pixel_character_craft.cli",
+            "extract",
+            "--input",
+            str(drifted_card),
+            "--archetype",
+            "oakhaven_96",
+            "--layout",
+            "1x4",
+            "--auto-pitch",
+            "--output",
+            str(cli_out),
+            "--no-qc-json",
+            "--strict",
+        ],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, f"CLI --auto-pitch failed: {proc.stderr}"
+    assert cli_out.exists()
+
+    tools_dir = str(REPO_ROOT / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import extract_nb3_strip  # type: ignore[import-not-found]
+
+    shim_rep = extract_nb3_strip.extract_4_frames_auto_pitch(drifted_card, "oakhaven_96", tmp_path / "shim_out.png")
+    assert shim_rep["autoPitch"] is True
+    assert shim_rep["pass"] is True
